@@ -1,0 +1,29 @@
+{
+  "name": "@pilo-sh/sdk",
+  "version": "0.3.3",
+  "description": "TypeScript SDK of the Pilo runtime API",
+  "homepage": "https://github.com/pilo-sh/pilo-js#readme",
+  "bugs": {
+    "url": "https://github.com/pilo-sh/pilo-js/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pilo-sh/pilo-js.git"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
