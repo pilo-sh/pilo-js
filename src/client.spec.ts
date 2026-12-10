@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
-import { createPilo, isPiloError, PiloConnectionError, PiloError } from './index.js';
-import type { Organization } from './index.js';
+import { createPilo, isPiloError, paginate, PiloConnectionError, PiloError } from './index.js';
+import type { ErrorCodeOf, Member, Organization, PiloErrorCode } from './index.js';
 
 const API_KEY = 'sk_test_never_in_an_error';
 const SESSION_TOKEN = 'session-token-never-in-an-error';
@@ -194,14 +194,24 @@ describe('errors', () => {
       ),
     );
     expect(
-      await refusal(header.pilo.auth.resendSignUpCode({ email: 'ada@example.com' })),
+      await refusal(
+        header.pilo.auth.resendSignUpCode(
+          { email: 'ada@example.com' },
+          { clientIp: '203.0.113.7' },
+        ),
+      ),
     ).toMatchObject({ status: 429, code: 'RATE_LIMITED', retryAfter: 42 });
 
     const details = clientAnswering(
       answer(429, { ...limited, requestId: 'req_1', details: { retryAfter: 17 } }),
     );
     expect(
-      await refusal(details.pilo.auth.resendSignUpCode({ email: 'ada@example.com' })),
+      await refusal(
+        details.pilo.auth.resendSignUpCode(
+          { email: 'ada@example.com' },
+          { clientIp: '203.0.113.7' },
+        ),
+      ),
     ).toMatchObject({ retryAfter: 17 });
   });
 
@@ -275,5 +285,155 @@ describe('errors', () => {
     const abort = new DOMException('The operation was aborted', 'AbortError');
     const { pilo } = clientAnswering(abort);
     expect(await refusal(pilo.catalog.listProducts())).toBe(abort);
+  });
+});
+
+const member = (id: string) => ({ id }) as Member;
+
+// What the contract declares since #395, as the SDK exposes it.
+describe('the contract in the client', () => {
+  it('sends the page of a list in the query, from the options', async () => {
+    const { pilo, sent } = clientAnswering(
+      answer(200, { items: [member('mem_1')], pageInfo: { nextCursor: 'next' } }),
+    );
+    const page = await pilo.organizations.listMembers('org_1', {
+      sessionToken: SESSION_TOKEN,
+      limit: 1,
+      cursor: 'abc',
+    });
+    expect(sent().url).toBe(
+      'https://api.example.com/v1/organizations/org_1/members?limit=1&cursor=abc',
+    );
+    expect(page.pageInfo.nextCursor).toBe('next');
+    expectTypeOf(page.pageInfo.nextCursor).toEqualTypeOf<string | null>();
+    expectTypeOf(page.items).toEqualTypeOf<Member[]>();
+
+    // A list with a query of its own keeps it: the page comes beside it.
+    const catalog = clientAnswering(answer(200, { items: [], pageInfo: { nextCursor: null } }));
+    await catalog.pilo.catalog.listProducts({ locale: 'fr' }, { limit: 10 });
+    expect(catalog.sent().url).toBe(
+      'https://api.example.com/v1/catalog/products?locale=fr&limit=10',
+    );
+    // Without a page, nothing is added.
+    const plain = clientAnswering(answer(200, { items: [], pageInfo: { nextCursor: null } }));
+    await plain.pilo.organizations.list({ sessionToken: SESSION_TOKEN });
+    expect(plain.sent().url).toBe('https://api.example.com/v1/organizations');
+  });
+
+  it('iterates every page of a list with paginate', async () => {
+    const pages: Record<string, unknown> = {
+      first: { items: [member('mem_1'), member('mem_2')], pageInfo: { nextCursor: 'c2' } },
+      c2: { items: [member('mem_3')], pageInfo: { nextCursor: 'c3' } },
+      c3: { items: [], pageInfo: { nextCursor: null } },
+    };
+    const fetch = vi.fn(async (url: string | URL | Request) =>
+      answer(200, pages[new URL(String(url)).searchParams.get('cursor') ?? 'first']),
+    );
+    const pilo = createPilo({ baseUrl: 'https://api.example.com', apiKey: API_KEY, fetch });
+    const seen: string[] = [];
+    for await (const item of paginate((page) =>
+      pilo.organizations.listMembers('org_1', { sessionToken: SESSION_TOKEN, limit: 2, ...page }),
+    )) {
+      expectTypeOf(item).toEqualTypeOf<Member>();
+      seen.push(item.id);
+    }
+    expect(seen).toEqual(['mem_1', 'mem_2', 'mem_3']);
+    expect(fetch.mock.calls.map(([url]) => new URL(String(url)).search)).toEqual([
+      '?limit=2',
+      '?limit=2&cursor=c2',
+      '?limit=2&cursor=c3',
+    ]);
+    // Stopping early stops asking.
+    fetch.mockClear();
+    for await (const item of paginate((page) =>
+      pilo.organizations.listMembers('org_1', { sessionToken: SESSION_TOKEN, ...page }),
+    )) {
+      expect(item.id).toBe('mem_1');
+      break;
+    }
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives the request id and the status of a success with withResponse', async () => {
+    const { pilo, fetch } = clientAnswering(
+      answer(200, { items: [], pageInfo: { nextCursor: null } }, { 'x-request-id': 'req_42' }),
+    );
+    const call = pilo.organizations.list({ sessionToken: SESSION_TOKEN, requestId: 'req_42' });
+    const response = await call.withResponse();
+    expect(response).toMatchObject({ status: 200, requestId: 'req_42' });
+    expect(response.data).toEqual({ items: [], pageInfo: { nextCursor: null } });
+    // The same call read both ways is one request.
+    expect(await call).toEqual(response.data);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    // @ts-expect-error -- only a create that may be replayed says `created`
+    expect(response.created).toBe(false);
+
+    const without = clientAnswering(answer(204));
+    const signedOut = await without.pilo.auth
+      .signOut({ sessionToken: SESSION_TOKEN })
+      .withResponse();
+    expect(signedOut).toMatchObject({ status: 204, data: undefined, requestId: undefined });
+  });
+
+  it('tells a create from its replay', async () => {
+    const event = {
+      organizationId: 'org_1',
+      occurredAt: '2026-12-09T10:00:00.000Z',
+      items: [{ meter: 'llm.tokens', quantity: 1, dimensions: {} }],
+    };
+    const first = clientAnswering(answer(201, { id: 'uev_1' }));
+    const created = await first.pilo.usage
+      .reportEvent(event, { idempotencyKey: 'run-1' })
+      .withResponse();
+    expect(created).toMatchObject({ status: 201, created: true, data: { id: 'uev_1' } });
+    expectTypeOf(created.created).toBeBoolean();
+    // The key travels in the header: the body's field may be left out.
+    expect(first.sent().headers.get('idempotency-key')).toBe('run-1');
+    expect(first.sent().body).toEqual(event);
+
+    const again = clientAnswering(answer(200, { id: 'uev_1' }));
+    const replayed = await again.pilo.usage.reportEvent({ ...event, id: 'run-1' }).withResponse();
+    expect(replayed).toMatchObject({ status: 200, created: false });
+    expect(again.sent().headers.has('idempotency-key')).toBe(false);
+  });
+
+  it('requires by type the visitor address the contract requires', async () => {
+    const { pilo, sent } = clientAnswering(answer(200, { url: 'https://provider', state: 's' }));
+    await pilo.auth.startOAuth('github', { locale: 'en' }, { clientIp: '203.0.113.7' });
+    expect(sent().headers.get('x-client-ip')).toBe('203.0.113.7');
+    if (Math.random() < 0) {
+      // @ts-expect-error -- the visitor's address is required
+      await pilo.auth.startOAuth('github', { locale: 'en' });
+      // @ts-expect-error -- the visitor's address is required
+      await pilo.auth.resendSignUpCode({ email: 'ada@example.com' });
+      // @ts-expect-error -- the visitor's address is required
+      await pilo.account.resendEmailChangeCode({ sessionToken: SESSION_TOKEN });
+      // @ts-expect-error -- a list is the only call that takes a page
+      await pilo.organizations.get('org_1', { sessionToken: SESSION_TOKEN, limit: 1 });
+    }
+  });
+
+  it('types the error codes, and leaves a code it does not know a string', async () => {
+    const { pilo } = clientAnswering(
+      answer(401, { code: 'INVALID_CREDENTIALS', message: 'no', requestId: 'req_1' }),
+    );
+    const error = await refusal(
+      pilo.auth.signIn({ email: 'ada@example.com', password: 'x' }, { clientIp: '203.0.113.7' }),
+    );
+    expect(isPiloError(error, 'INVALID_CREDENTIALS')).toBe(true);
+    if (isPiloError(error, 'INVALID_CREDENTIALS')) {
+      expectTypeOf(error.code).toEqualTypeOf<'INVALID_CREDENTIALS'>();
+    }
+    if (isPiloError(error)) {
+      // A string still: a newer Pilo may answer a code this SDK does not list.
+      expectTypeOf(error.code).toBeString();
+      const code: string = error.code;
+      expect(code).toBe('INVALID_CREDENTIALS');
+    }
+    expectTypeOf<'INVALID_CREDENTIALS'>().toMatchTypeOf<ErrorCodeOf<'auth.signIn'>>();
+    expectTypeOf<'TOO_MANY_ATTEMPTS'>().toMatchTypeOf<ErrorCodeOf<'auth.signIn'>>();
+    expectTypeOf<'LAST_OWNER'>().not.toMatchTypeOf<ErrorCodeOf<'auth.signIn'>>();
+    expectTypeOf<ErrorCodeOf<'organizations.removeMember'>>().toMatchTypeOf<PiloErrorCode>();
+    expect(isPiloError(error, 'A_CODE_OF_TOMORROW')).toBe(false);
   });
 });

@@ -2,6 +2,8 @@ export const AUTHORIZATION_HEADER = 'authorization';
 export const SESSION_TOKEN_HEADER = 'x-session-token';
 export const CLIENT_IP_HEADER = 'x-client-ip';
 export const REQUEST_ID_HEADER = 'x-request-id';
+export const IDEMPOTENCY_KEY_HEADER = 'idempotency-key';
+export const CREATED_STATUS = 201;
 export const RETRY_AFTER_HEADER = 'retry-after';
 export const JSON_CONTENT_TYPE = 'application/json';
 

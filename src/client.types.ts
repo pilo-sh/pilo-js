@@ -1,3 +1,4 @@
+import type { PiloErrorCode } from './generated/models.types.js';
 import type { createResources } from './generated/resources.js';
 
 /** How to reach a Pilo instance. */
@@ -19,7 +20,10 @@ export interface CallOptions {
   sessionToken?: string;
   /** The visitor's IP address, sent in `x-client-ip`: Pilo rate-limits on it. */
   clientIp?: string;
-  /** A correlation id of yours, sent in `x-request-id` and returned by Pilo in its errors. */
+  /**
+   * A correlation id of yours, sent in `x-request-id`: Pilo answers it in `x-request-id`, on
+   * success (`.withResponse()`) as in its errors.
+   */
   requestId?: string;
   /** Aborts the call. */
   signal?: AbortSignal;
@@ -41,6 +45,56 @@ export interface SessionVisitorCallOptions extends CallOptions {
   clientIp: string;
 }
 
+/** Options of a list: one page of it (docs/API.md → Pagination). */
+export interface PageOptions {
+  /** Items per page, from 1 to 100. Pilo answers 100 by default. */
+  limit?: number;
+  /** `pageInfo.nextCursor` of the previous page; absent for the first page. */
+  cursor?: string;
+}
+
+/** Options of a create that may be retried. */
+export interface IdempotencyOptions {
+  /**
+   * The idempotency key of the request, sent in `Idempotency-Key`: the same as the field of the
+   * body that carries it, which may then be left out.
+   */
+  idempotencyKey?: string;
+}
+
+/** An answer of Pilo with what its headers and status say. */
+export interface PiloResponse<T> {
+  /** The answer's body: what the call resolves to without `.withResponse()`. */
+  data: T;
+  /** HTTP status of the answer. */
+  status: number;
+  /** Correlation id of the request (`x-request-id`): yours when you sent one. */
+  requestId: string | undefined;
+}
+
+/** The answer of a create that may be replayed. */
+export interface PiloCreateResponse<T> extends PiloResponse<T> {
+  /** True when this call created it (201), false when it answers a previous call (200). */
+  created: boolean;
+}
+
+/**
+ * What a call returns: a promise of the answer's body, and `.withResponse()` for the body with
+ * the status and the request id.
+ */
+export type PiloPromise<T, R extends PiloResponse<T> = PiloResponse<T>> = Promise<T> & {
+  withResponse(): Promise<R>;
+};
+
+/** One page of a list. */
+export interface PiloPage<T> {
+  items: T[];
+  pageInfo: { nextCursor: string | null };
+}
+
+/** Everything a call may send besides its input: what the transport reads. */
+export type RequestOptions = CallOptions & PageOptions & IdempotencyOptions;
+
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export type QueryValue = string | number | boolean | undefined;
@@ -54,18 +108,18 @@ export interface RequestInput {
 
 /** Sends one request of the runtime API: what the generated resources are built on. */
 export interface Transport {
-  request<T>(
+  request<T, R extends PiloResponse<T> = PiloResponse<T>>(
     method: HttpMethod,
     route: string,
     input?: RequestInput,
-    options?: CallOptions,
-  ): Promise<T>;
+    options?: RequestOptions,
+  ): PiloPromise<T, R>;
 }
 
 /** The fields of Pilo's error envelope, read from an answer. */
 export interface PiloErrorFields {
   status: number;
-  code: string;
+  code: PiloErrorCode | (string & {});
   message: string;
   requestId: string | undefined;
   details: Readonly<Record<string, unknown>> | undefined;

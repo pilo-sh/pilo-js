@@ -1,16 +1,20 @@
 import {
   AUTHORIZATION_HEADER,
   CLIENT_IP_HEADER,
+  CREATED_STATUS,
+  IDEMPOTENCY_KEY_HEADER,
   JSON_CONTENT_TYPE,
   REQUEST_ID_HEADER,
   SESSION_TOKEN_HEADER,
 } from './client.constants.js';
 import type {
-  CallOptions,
   HttpMethod,
   PiloOptions,
+  PiloPromise,
+  PiloResponse,
   QueryValue,
   RequestInput,
+  RequestOptions,
   Transport,
 } from './client.types.js';
 import { PiloConnectionError, piloErrorFrom } from './errors.js';
@@ -38,13 +42,16 @@ function queryOf(query: Record<string, QueryValue> = {}): string {
   return text === '' ? '' : `?${text}`;
 }
 
-function headersOf(apiKey: string, input: RequestInput, options: CallOptions): Headers {
+function headersOf(apiKey: string, input: RequestInput, options: RequestOptions): Headers {
   const headers = new Headers({ accept: JSON_CONTENT_TYPE });
   headers.set(AUTHORIZATION_HEADER, `Bearer ${apiKey}`);
   if (input.body !== undefined) headers.set('content-type', JSON_CONTENT_TYPE);
   if (options.sessionToken !== undefined) headers.set(SESSION_TOKEN_HEADER, options.sessionToken);
   if (options.clientIp !== undefined) headers.set(CLIENT_IP_HEADER, options.clientIp);
   if (options.requestId !== undefined) headers.set(REQUEST_ID_HEADER, options.requestId);
+  if (options.idempotencyKey !== undefined) {
+    headers.set(IDEMPOTENCY_KEY_HEADER, options.idempotencyKey);
+  }
   return headers;
 }
 
@@ -79,34 +86,56 @@ export function createTransport(options: PiloOptions): Transport {
     throw new TypeError('createPilo: this runtime has no fetch, pass one in the options');
   }
 
+  async function answer<T, R extends PiloResponse<T>>(
+    method: HttpMethod,
+    route: string,
+    input: RequestInput,
+    call: RequestOptions,
+  ): Promise<R> {
+    // A list's page travels in the query, whatever else the query holds.
+    const query = { ...input.query, limit: call.limit, cursor: call.cursor };
+    const url = `${origin}${pathOf(route, input.path)}${queryOf(query)}`;
+    let response: Response;
+    let body: { value: unknown; invalid: boolean };
+    try {
+      response = await send(url, {
+        method,
+        headers: headersOf(options.apiKey, input, call),
+        ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
+        ...(call.signal === undefined ? {} : { signal: call.signal }),
+      });
+      body = await jsonOf(response);
+    } catch (error) {
+      // The caller's own abort or timeout is theirs to recognize: passed as it is.
+      if (isAbort(error)) throw error;
+      throw new PiloConnectionError(`${method} ${route}: no answer from Pilo`, { cause: error });
+    }
+    if (!response.ok) throw piloErrorFrom(response, body.value);
+    if (body.invalid) {
+      throw new PiloConnectionError(`${method} ${route}: the answer is not JSON`);
+    }
+    const answered: PiloResponse<T> & { created: boolean } = {
+      data: body.value as T,
+      status: response.status,
+      requestId: response.headers.get(REQUEST_ID_HEADER) ?? undefined,
+      created: response.status === CREATED_STATUS,
+    };
+    return answered as unknown as R;
+  }
+
   return {
-    async request<T>(
+    request<T, R extends PiloResponse<T> = PiloResponse<T>>(
       method: HttpMethod,
       route: string,
       input: RequestInput = {},
-      call: CallOptions = {},
-    ): Promise<T> {
-      const url = `${origin}${pathOf(route, input.path)}${queryOf(input.query)}`;
-      let response: Response;
-      let body: { value: unknown; invalid: boolean };
-      try {
-        response = await send(url, {
-          method,
-          headers: headersOf(options.apiKey, input, call),
-          ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
-          ...(call.signal === undefined ? {} : { signal: call.signal }),
-        });
-        body = await jsonOf(response);
-      } catch (error) {
-        // The caller's own abort or timeout is theirs to recognize: passed as it is.
-        if (isAbort(error)) throw error;
-        throw new PiloConnectionError(`${method} ${route}: no answer from Pilo`, { cause: error });
-      }
-      if (!response.ok) throw piloErrorFrom(response, body.value);
-      if (body.invalid) {
-        throw new PiloConnectionError(`${method} ${route}: the answer is not JSON`);
-      }
-      return body.value as T;
+      call: RequestOptions = {},
+    ): PiloPromise<T, R> {
+      const response = answer<T, R>(method, route, input, call);
+      // One request, two readings: the body alone, or the body with what came around it.
+      return Object.assign(
+        response.then((answered) => answered.data),
+        { withResponse: () => response },
+      );
     },
   };
 }

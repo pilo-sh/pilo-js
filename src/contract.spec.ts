@@ -32,6 +32,7 @@ const generated = {
   'typescript resources': read('sdks/typescript/src/generated/resources.ts'),
   'go models': read('sdks/go/models_gen.go'),
   'go services': read('sdks/go/services_gen.go'),
+  'go codes': read('sdks/go/codes_gen.go'),
 };
 
 // The paths a generated file names, as it quotes them.

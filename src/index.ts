@@ -2,8 +2,14 @@
 export { createPilo } from './client.js';
 export type {
   CallOptions,
+  IdempotencyOptions,
+  PageOptions,
   Pilo,
+  PiloCreateResponse,
   PiloOptions,
+  PiloPage,
+  PiloPromise,
+  PiloResponse,
   SessionCallOptions,
   SessionVisitorCallOptions,
   VisitorCallOptions,
@@ -15,6 +21,7 @@ export {
   PiloWebhookVerificationError,
 } from './errors.js';
 export type * from './generated/models.types.js';
+export { paginate } from './pagination.js';
 export type { paths } from './generated/runtime-api.types.js';
 export { verifyWebhook } from './webhooks.js';
 export type { VerifyWebhookInput, WebhookEvent, WebhookHeaders } from './webhooks.types.js';

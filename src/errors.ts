@@ -5,6 +5,7 @@ import {
   UNKNOWN_ERROR_CODE,
 } from './client.constants.js';
 import type { PiloErrorFields } from './client.types.js';
+import type { PiloErrorCode } from './generated/models.types.js';
 
 /**
  * A refusal or a failure answered by Pilo. Decide on `status` and `code`, which are stable;
@@ -14,8 +15,11 @@ export class PiloError extends Error {
   override readonly name = 'PiloError';
   /** HTTP status of the answer. */
   readonly status: number;
-  /** Stable, machine-readable code (`INVALID_CREDENTIALS`, `RATE_LIMITED`…). */
-  readonly code: string;
+  /**
+   * Stable, machine-readable code (`INVALID_CREDENTIALS`, `RATE_LIMITED`…): one of the codes
+   * the contract declares (`PiloErrorCode`), or any string a newer Pilo answers.
+   */
+  readonly code: PiloErrorCode | (string & {});
   /** Correlation id of the request: quote it when asking about a failure. */
   readonly requestId: string | undefined;
   /** Machine-readable context (`fields`, `remainingAttempts`…), when Pilo gives one. */
@@ -53,7 +57,15 @@ export class PiloWebhookVerificationError extends Error {
   }
 }
 
-/** True for an answer of Pilo, and for that `code` only when one is given. */
+/**
+ * True for an answer of Pilo, and for that `code` only when one is given: the error's `code` is
+ * then narrowed to it. `ErrorCodeOf<'auth.signIn'>` lists the codes one operation declares.
+ */
+export function isPiloError<Code extends PiloErrorCode>(
+  error: unknown,
+  code: Code,
+): error is PiloError & { readonly code: Code };
+export function isPiloError(error: unknown, code?: string): error is PiloError;
 export function isPiloError(error: unknown, code?: string): error is PiloError {
   return error instanceof PiloError && (code === undefined || error.code === code);
 }

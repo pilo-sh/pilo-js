@@ -12,86 +12,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** « Email first »: does an account exist for this address, and how can it sign in */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description IP address of the visitor the caller acts for (used for rate limiting). */
-                    "x-client-ip": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: email
-                         * @example ada@example.com
-                         */
-                        email: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            exists: boolean;
-                            emailVerified: boolean;
-                            /**
-                             * @description `password` and/or OAuth provider ids.
-                             * @example [
-                             *       "password"
-                             *     ]
-                             */
-                            methods: string[];
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["auth.checkEmail"];
         delete?: never;
         options?: never;
         head?: never;
@@ -111,98 +32,7 @@ export interface paths {
          * Sign up: creates the account and emails a 6-digit code
          * @description The account cannot sign in until the code is verified. Signing up again before verifying replaces the attempt.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description IP address of the visitor the caller acts for (used for rate limiting). */
-                    "x-client-ip": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: email
-                         * @example ada@example.com
-                         */
-                        email: string;
-                        password: string;
-                        /** @example Ada */
-                        firstName: string;
-                        /** @example fr */
-                        locale: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Code sent. */
-                202: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            email: string;
-                            /**
-                             * @description Seconds before another code can be requested.
-                             * @example 60
-                             */
-                            retryAfter: number;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["auth.signUp"];
         delete?: never;
         options?: never;
         head?: never;
@@ -222,80 +52,7 @@ export interface paths {
          * Send a new sign-up code
          * @description At most one code per minute (`429` with `retryAfter`). Same answer for any address.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: email
-                         * @example ada@example.com
-                         */
-                        email: string;
-                    };
-                };
-            };
-            responses: {
-                202: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            email: string;
-                            /**
-                             * @description Seconds before another code can be requested.
-                             * @example 60
-                             */
-                            retryAfter: number;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["auth.resendSignUpCode"];
         delete?: never;
         options?: never;
         head?: never;
@@ -315,98 +72,7 @@ export interface paths {
          * Verify the sign-up code: the email is verified and the person signed in
          * @description `INVALID_CODE` carries `details.remainingAttempts`; 3 wrong codes lock the address for 15 minutes (`TOO_MANY_ATTEMPTS`, `retryAfter`). `CODE_EXPIRED`: ask for a new code.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description IP address of the visitor the caller acts for (used for rate limiting). */
-                    "x-client-ip": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: email
-                         * @example ada@example.com
-                         */
-                        email: string;
-                        /** @example 482913 */
-                        code: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            session: {
-                                /** @description Session token: send it back in `X-Session-Token`. Never logged by Pilo. */
-                                token: string;
-                                /** Format: date-time */
-                                expiresAt: string;
-                            };
-                            account: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                email: string;
-                                emailVerified: boolean;
-                                firstName: string;
-                                avatarUrl: string | null;
-                                locale: string;
-                                /** @enum {string} */
-                                access: "GRANTED" | "WAITLIST";
-                                /** Format: date-time */
-                                createdAt: string;
-                            };
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["auth.verifySignUp"];
         delete?: never;
         options?: never;
         head?: never;
@@ -426,101 +92,7 @@ export interface paths {
          * Sign in with email and password
          * @description `INVALID_CREDENTIALS` carries `details.remainingAttempts`; 5 wrong passwords lock the address for 60 seconds (`TOO_MANY_ATTEMPTS`, `retryAfter`). `EMAIL_NOT_VERIFIED`: send a code and verify it.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description IP address of the visitor the caller acts for (used for rate limiting). */
-                    "x-client-ip": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: email
-                         * @example ada@example.com
-                         */
-                        email: string;
-                        password: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            session: {
-                                /** @description Session token: send it back in `X-Session-Token`. Never logged by Pilo. */
-                                token: string;
-                                /** Format: date-time */
-                                expiresAt: string;
-                            };
-                            account: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                email: string;
-                                emailVerified: boolean;
-                                firstName: string;
-                                avatarUrl: string | null;
-                                locale: string;
-                                /** @enum {string} */
-                                access: "GRANTED" | "WAITLIST";
-                                /** Format: date-time */
-                                createdAt: string;
-                            };
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["auth.signIn"];
         delete?: never;
         options?: never;
         head?: never;
@@ -537,45 +109,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Sign out: revokes the session */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Session revoked. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["auth.signOut"];
         delete?: never;
         options?: never;
         head?: never;
@@ -595,92 +129,7 @@ export interface paths {
          * Ask for a password reset link
          * @description Same answer whether the account exists or not; only verified accounts receive the email. At most one per minute and per address. `PASSWORD_RESET_NOT_CONFIGURED` until the instance sets its link template.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description IP address of the visitor the caller acts for (used for rate limiting). */
-                    "x-client-ip": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: email
-                         * @example ada@example.com
-                         */
-                        email: string;
-                    };
-                };
-            };
-            responses: {
-                202: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            email: string;
-                            /**
-                             * @description Seconds before another code can be requested.
-                             * @example 60
-                             */
-                            retryAfter: number;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["auth.requestPasswordReset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -700,77 +149,7 @@ export interface paths {
          * Check a reset link before asking for the new password
          * @description `RESET_TOKEN_INVALID` when the link is unknown, used or expired. The token travels in the body, never in a URL.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description IP address of the visitor the caller acts for (used for rate limiting). */
-                    "x-client-ip": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @description Token taken from the reset link. */
-                        token: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            email: string;
-                            /** Format: date-time */
-                            expiresAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["auth.inspectPasswordReset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -790,94 +169,7 @@ export interface paths {
          * Set the new password
          * @description Revokes every session of the account (the other devices are signed out), clears the sign-in lockout, and signs this device in.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description IP address of the visitor the caller acts for (used for rate limiting). */
-                    "x-client-ip": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @description Token taken from the reset link. */
-                        token: string;
-                        newPassword: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            session: {
-                                /** @description Session token: send it back in `X-Session-Token`. Never logged by Pilo. */
-                                token: string;
-                                /** Format: date-time */
-                                expiresAt: string;
-                            };
-                            account: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                email: string;
-                                emailVerified: boolean;
-                                firstName: string;
-                                avatarUrl: string | null;
-                                locale: string;
-                                /** @enum {string} */
-                                access: "GRANTED" | "WAITLIST";
-                                /** Format: date-time */
-                                createdAt: string;
-                            };
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["auth.completePasswordReset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -892,50 +184,7 @@ export interface paths {
             cookie?: never;
         };
         /** The OAuth providers to show on the sign-in page (enabled ones) */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                provider: string;
-                                /** @enum {string} */
-                                type: "google" | "github" | "microsoft" | "apple" | "gitlab" | "linkedin" | "discord" | "slack" | "oidc";
-                                displayName: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["auth.listOAuthProviders"];
         put?: never;
         post?: never;
         delete?: never;
@@ -955,80 +204,9 @@ export interface paths {
         put?: never;
         /**
          * Start an OAuth sign-in: the provider URL to redirect the browser to
-         * @description Bind the returned `state` to the browser (e.g. in a cookie) and check it when the provider comes back to your callback page.
+         * @description Bind the returned `state` to the browser (e.g. in a cookie) and check it when the provider comes back to your callback page. Counted per visitor address (`429` with `retryAfter`).
          */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    provider: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Locale of the account if it is created.
-                         * @example fr
-                         */
-                        locale?: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Provider authorization URL: redirect the browser there. */
-                            url: string;
-                            /** @description Bind it to the browser (e.g. in a cookie), check it on the callback and send it back. */
-                            state: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["auth.startOAuth"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1048,130 +226,7 @@ export interface paths {
          * Finish an OAuth sign-in with what the provider put on your callback page
          * @description Signs the person in, creating the account the first time (verified email, instance sign-up access). `OAUTH_DENIED`: cancelled at the provider. `EMAIL_ALREADY_USED`: the address belongs to an account that signs in with its email. `OAUTH_STATE_INVALID`: unknown, used or expired attempt.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description IP address of the visitor the caller acts for (used for rate limiting). */
-                    "x-client-ip": string;
-                };
-                path: {
-                    provider: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        state: string;
-                        code?: string;
-                        /** @description The `error` the provider put on the callback (e.g. `access_denied`). */
-                        error?: string;
-                        /** @description Apple only: the `user` JSON posted on the first sign-in (carries the name). */
-                        user?: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            session: {
-                                /** @description Session token: send it back in `X-Session-Token`. Never logged by Pilo. */
-                                token: string;
-                                /** Format: date-time */
-                                expiresAt: string;
-                            };
-                            account: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                email: string;
-                                emailVerified: boolean;
-                                firstName: string;
-                                avatarUrl: string | null;
-                                locale: string;
-                                /** @enum {string} */
-                                access: "GRANTED" | "WAITLIST";
-                                /** Format: date-time */
-                                createdAt: string;
-                            };
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description A provider of the instance failed (for example the SMTP server). */
-                502: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["auth.completeOAuth"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1189,66 +244,7 @@ export interface paths {
          * « Who is this session token, with which access »
          * @description Checked on every request by the BFF. `SESSION_INVALID` when unknown, revoked or expired.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            session: {
-                                /** @example ses_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** Format: date-time */
-                                expiresAt: string;
-                            };
-                            account: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                email: string;
-                                emailVerified: boolean;
-                                firstName: string;
-                                avatarUrl: string | null;
-                                locale: string;
-                                /** @enum {string} */
-                                access: "GRANTED" | "WAITLIST";
-                                /** Format: date-time */
-                                createdAt: string;
-                            };
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["auth.getSession"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1265,136 +261,118 @@ export interface paths {
             cookie?: never;
         };
         /** The signed-in person’s account */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            email: string;
-                            emailVerified: boolean;
-                            firstName: string;
-                            avatarUrl: string | null;
-                            locale: string;
-                            /** @enum {string} */
-                            access: "GRANTED" | "WAITLIST";
-                            /** Format: date-time */
-                            createdAt: string;
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["account.get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         /** Update the own profile (first name, avatar, locale) */
-        patch: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example Ada */
-                        firstName?: string;
-                        /** @description https URL; null removes it. */
-                        avatarUrl?: string | null;
-                        /** @example fr */
-                        locale?: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            email: string;
-                            emailVerified: boolean;
-                            firstName: string;
-                            avatarUrl: string | null;
-                            locale: string;
-                            /** @enum {string} */
-                            access: "GRANTED" | "WAITLIST";
-                            /** Format: date-time */
-                            createdAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
+        patch: operations["account.update"];
+        trace?: never;
+    };
+    "/v1/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
+        get?: never;
+        /**
+         * Change the own password
+         * @description Needs the current password. The person’s other sessions end; the session used stays valid, and the account’s address is told by email. `INVALID_CURRENT_PASSWORD` (403) carries `details.remainingAttempts`; 5 wrong passwords lock the account’s password checks for 60 seconds (`TOO_MANY_ATTEMPTS`, `retryAfter`). `PASSWORD_NOT_SET` (409): the account signs in with a provider only and sets a password with a password reset.
+         */
+        put: operations["account.changePassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/email-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask to change the own email address: emails a 6-digit code to the new one
+         * @description Needs the current password (`INVALID_CURRENT_PASSWORD`, `TOO_MANY_ATTEMPTS` and `PASSWORD_NOT_SET` as for the password change). The account keeps its address and answers `pendingEmail` until the code is verified. One pending change per account: asking again replaces it, and the code sent before no longer works. At most one code per minute and per account (`429` with `retryAfter`). `EMAIL_ALREADY_USED` (409): a verified account holds the address, as a sign-up would say; `INVALID_REQUEST` when the address is the account’s own.
+         */
+        post: operations["account.startEmailChange"];
+        /**
+         * Cancel the pending email change
+         * @description The code sent no longer works and `pendingEmail` is null again. Succeeds as well when no change is pending.
+         */
+        delete: operations["account.cancelEmailChange"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/email-change/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a new code for the pending email change
+         * @description The previous code no longer works. At most one code per minute and per account (`429` with `retryAfter`). `EMAIL_CHANGE_NOT_PENDING` (409) when no change is pending; `EMAIL_ALREADY_USED` (409) when another account took the address meanwhile: the pending change is then cancelled.
+         */
+        post: operations["account.resendEmailChangeCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/email-change/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify the code of the pending email change: the address changes
+         * @description The account’s `email` becomes the new address, still verified, and `pendingEmail` is null again. The person’s other sessions end, the session used stays valid, and the previous address is told by email. `INVALID_CODE` carries `details.remainingAttempts`; 3 wrong codes lock the account’s verification for 15 minutes (`TOO_MANY_ATTEMPTS`, `retryAfter`). `CODE_EXPIRED`: ask for a new code. `EMAIL_CHANGE_NOT_PENDING` (409) when no change is pending; `EMAIL_ALREADY_USED` (409) when another account took the address meanwhile: the pending change is then cancelled.
+         */
+        post: operations["account.verifyEmailChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete the own account
+         * @description Needs the current password (`INVALID_CURRENT_PASSWORD`, `TOO_MANY_ATTEMPTS` and `PASSWORD_NOT_SET` as for the password change). Deletes the account, its sessions and sign-in methods: its address can sign up again. Its PERSONAL organization is deleted (`organization.deleted`), it leaves the other organizations (`member.removed`, with the person as actor) and its pending access requests are cancelled. Nothing else is cascaded: refused with 409 `ACCOUNT_OWNS_ORGANIZATIONS` while the account owns a TEAM organization, and 409 `ACCOUNT_HAS_ACTIVE_SUBSCRIPTIONS` while one of its organizations has a running paid subscription; `details.organizations` lists the organizations that block (`id`, `kind`, `name`, null for a PERSONAL one).
+         */
+        post: operations["account.delete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/early-access-requests": {
@@ -1410,163 +388,14 @@ export interface paths {
          * Request early access from the public landing
          * @description Public, without an account. One request per address: asking again returns the same request and personal referral code (200) instead of creating one (201).
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description IP address of the visitor the caller acts for (used for rate limiting). */
-                    "x-client-ip": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: email
-                         * @example ada@example.com
-                         */
-                        email: string;
-                        /**
-                         * @description Code of the instance's profile whitelist.
-                         * @example FREELANCE
-                         */
-                        profile?: string;
-                        /**
-                         * @description Language of the landing page.
-                         * @example fr
-                         */
-                        locale: string;
-                        /**
-                         * @description Referral code of the link the visitor came from.
-                         * @example k3m9x2pq
-                         */
-                        referredByCode?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description The address had already asked. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example ear_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            email: string;
-                            profile: string | null;
-                            locale: string;
-                            /**
-                             * @description Personal referral code.
-                             * @example k3m9x2pq
-                             */
-                            referralCode: string;
-                            /**
-                             * @description Personal referral link built from the instance's template; null until configured.
-                             * @example https://example.com/r/k3m9x2pq
-                             */
-                            referralUrl: string | null;
-                            referredByCode: string | null;
-                            idea: string | null;
-                            blocker: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                        };
-                    };
-                };
-                /** @description Request created. */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example ear_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            email: string;
-                            profile: string | null;
-                            locale: string;
-                            /**
-                             * @description Personal referral code.
-                             * @example k3m9x2pq
-                             */
-                            referralCode: string;
-                            /**
-                             * @description Personal referral link built from the instance's template; null until configured.
-                             * @example https://example.com/r/k3m9x2pq
-                             */
-                            referralUrl: string | null;
-                            referredByCode: string | null;
-                            idea: string | null;
-                            blocker: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["earlyAccess.request"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/early-access-requests/{id}": {
+    "/v1/early-access-requests/{earlyAccessRequestId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1583,110 +412,7 @@ export interface paths {
          * Add the idea and blocker told in the landing chat
          * @description Fields omitted are left unchanged; at least one is required.
          */
-        patch: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description IP address of the visitor the caller acts for (used for rate limiting). */
-                    "x-client-ip": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @description The idea told in the landing chat. */
-                        idea?: string;
-                        /** @description What blocks the person. */
-                        blocker?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Request updated. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example ear_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            email: string;
-                            profile: string | null;
-                            locale: string;
-                            /**
-                             * @description Personal referral code.
-                             * @example k3m9x2pq
-                             */
-                            referralCode: string;
-                            /**
-                             * @description Personal referral link built from the instance's template; null until configured.
-                             * @example https://example.com/r/k3m9x2pq
-                             */
-                            referralUrl: string | null;
-                            referredByCode: string | null;
-                            idea: string | null;
-                            blocker: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        patch: operations["earlyAccess.describe"];
         trace?: never;
     };
     "/v1/contact-messages": {
@@ -1699,102 +425,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Send a contact message to the team from the public landing */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description IP address of the visitor the caller acts for (used for rate limiting). */
-                    "x-client-ip": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Optional; a blank name counts as absent.
-                         * @example Ada Lovelace
-                         */
-                        name?: string;
-                        /**
-                         * Format: email
-                         * @example ada@example.com
-                         */
-                        email: string;
-                        /**
-                         * @description Code of the instance's topic whitelist.
-                         * @example PARTNERSHIP
-                         */
-                        topic: string;
-                        message: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Message stored for the team. */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example ctm_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["contact.send"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1812,209 +443,20 @@ export interface paths {
          * The signed-in person’s organizations
          * @description For a person with access: their PERSONAL organization is created whenever it is missing while the instance enables ensurePersonalOrganization; otherwise, at their first call, a TEAM when they belong to none and autoCreateOrganization is on (once per account).
          */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @enum {string} */
-                                kind: "PERSONAL" | "TEAM";
-                                /** @description null for a PERSONAL organization: the front shows its own label, never a made-up name. */
-                                name: string | null;
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                createdBy: string;
-                                /** Format: date-time */
-                                createdAt: string;
-                                /** Format: date-time */
-                                updatedAt: string;
-                                /**
-                                 * @description The signed-in person’s membership (to leave the organization).
-                                 * @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4
-                                 */
-                                membershipId: string;
-                                /** @description The signed-in person’s role. */
-                                role: {
-                                    /** @example rol_builtin_member */
-                                    id: string;
-                                    /** @example Member */
-                                    name: string;
-                                };
-                                /**
-                                 * @description Effective permissions of the signed-in person in this organization.
-                                 * @example [
-                                 *       "projects.create",
-                                 *       "project.view",
-                                 *       "studio:apps.publish"
-                                 *     ]
-                                 */
-                                permissions: string[];
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["organizations.list"];
         put?: never;
         /**
          * Create an organization; the signed-in person becomes its owner
          * @description A TEAM (named) or the person’s PERSONAL organization, among the kinds the instance enables (ORGANIZATION_KIND_DISABLED otherwise).
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description TEAM (default): named, open to members. PERSONAL: the person’s own space, without a name, at most one per account; invite after converting it.
-                         * @enum {string}
-                         */
-                        kind?: "PERSONAL" | "TEAM";
-                        /**
-                         * @description Required for a TEAM, refused for PERSONAL.
-                         * @example Acme
-                         */
-                        name?: string;
-                    };
-                };
-            };
-            responses: {
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @enum {string} */
-                            kind: "PERSONAL" | "TEAM";
-                            /** @description null for a PERSONAL organization: the front shows its own label, never a made-up name. */
-                            name: string | null;
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            createdBy: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                            /**
-                             * @description The signed-in person’s membership (to leave the organization).
-                             * @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4
-                             */
-                            membershipId: string;
-                            /** @description The signed-in person’s role. */
-                            role: {
-                                /** @example rol_builtin_member */
-                                id: string;
-                                /** @example Member */
-                                name: string;
-                            };
-                            /**
-                             * @description Effective permissions of the signed-in person in this organization.
-                             * @example [
-                             *       "projects.create",
-                             *       "project.view",
-                             *       "studio:apps.publish"
-                             *     ]
-                             */
-                            permissions: string[];
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["organizations.create"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}": {
+    "/v1/organizations/{organizationId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2022,266 +464,21 @@ export interface paths {
             cookie?: never;
         };
         /** An organization, with the signed-in person’s role and permissions */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @enum {string} */
-                            kind: "PERSONAL" | "TEAM";
-                            /** @description null for a PERSONAL organization: the front shows its own label, never a made-up name. */
-                            name: string | null;
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            createdBy: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                            /**
-                             * @description The signed-in person’s membership (to leave the organization).
-                             * @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4
-                             */
-                            membershipId: string;
-                            /** @description The signed-in person’s role. */
-                            role: {
-                                /** @example rol_builtin_member */
-                                id: string;
-                                /** @example Member */
-                                name: string;
-                            };
-                            /**
-                             * @description Effective permissions of the signed-in person in this organization.
-                             * @example [
-                             *       "projects.create",
-                             *       "project.view",
-                             *       "studio:apps.publish"
-                             *     ]
-                             */
-                            permissions: string[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["organizations.get"];
         put?: never;
         post?: never;
         /**
          * Delete an organization (organization.delete)
          * @description Logical deletion: the organization disappears for every member.
          */
-        delete: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Organization deleted. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        delete: operations["organizations.delete"];
         options?: never;
         head?: never;
         /** Rename an organization (organization.update) */
-        patch: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example Acme */
-                        name: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @enum {string} */
-                            kind: "PERSONAL" | "TEAM";
-                            /** @description null for a PERSONAL organization: the front shows its own label, never a made-up name. */
-                            name: string | null;
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            createdBy: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                            /**
-                             * @description The signed-in person’s membership (to leave the organization).
-                             * @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4
-                             */
-                            membershipId: string;
-                            /** @description The signed-in person’s role. */
-                            role: {
-                                /** @example rol_builtin_member */
-                                id: string;
-                                /** @example Member */
-                                name: string;
-                            };
-                            /**
-                             * @description Effective permissions of the signed-in person in this organization.
-                             * @example [
-                             *       "projects.create",
-                             *       "project.view",
-                             *       "studio:apps.publish"
-                             *     ]
-                             */
-                            permissions: string[];
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        patch: operations["organizations.update"];
         trace?: never;
     };
-    "/v1/organizations/{id}/convert-to-team": {
+    "/v1/organizations/{organizationId}/convert-to-team": {
         parameters: {
             query?: never;
             header?: never;
@@ -2294,127 +491,14 @@ export interface paths {
          * Convert a PERSONAL organization to a TEAM (organization.update)
          * @description Explicit and one-way. The organization keeps its id: projects, subscriptions, purchases, credits, usage and billing stay where they are. Needed before inviting.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example Acme */
-                        name: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @enum {string} */
-                            kind: "PERSONAL" | "TEAM";
-                            /** @description null for a PERSONAL organization: the front shows its own label, never a made-up name. */
-                            name: string | null;
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            createdBy: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                            /**
-                             * @description The signed-in person’s membership (to leave the organization).
-                             * @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4
-                             */
-                            membershipId: string;
-                            /** @description The signed-in person’s role. */
-                            role: {
-                                /** @example rol_builtin_member */
-                                id: string;
-                                /** @example Member */
-                                name: string;
-                            };
-                            /**
-                             * @description Effective permissions of the signed-in person in this organization.
-                             * @example [
-                             *       "projects.create",
-                             *       "project.view",
-                             *       "studio:apps.publish"
-                             *     ]
-                             */
-                            permissions: string[];
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["organizations.convertToTeam"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/members": {
+    "/v1/organizations/{organizationId}/members": {
         parameters: {
             query?: never;
             header?: never;
@@ -2422,79 +506,7 @@ export interface paths {
             cookie?: never;
         };
         /** Members of an organization */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                email: string | null;
-                                firstName: string | null;
-                                avatarUrl: string | null;
-                                role: {
-                                    /** @example rol_builtin_member */
-                                    id: string;
-                                    /** @example Member */
-                                    name: string;
-                                };
-                                /** Format: date-time */
-                                joinedAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["organizations.listMembers"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2503,7 +515,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/members/{membershipId}": {
+    "/v1/organizations/{organizationId}/members/{membershipId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2517,179 +529,17 @@ export interface paths {
          * Remove a member (members.manage), or leave with the own membership
          * @description Only owners remove an owner; the last owner cannot leave (`LAST_OWNER`).
          */
-        delete: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                    membershipId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Member removed. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        delete: operations["organizations.removeMember"];
         options?: never;
         head?: never;
         /**
          * Change a member’s role (members.manage)
          * @description Only owners give or take the owner role; the last owner keeps it (`LAST_OWNER`).
          */
-        patch: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                    membershipId: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description An organization role.
-                         * @example rol_builtin_member
-                         */
-                        roleId: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            accountId: string;
-                            email: string | null;
-                            firstName: string | null;
-                            avatarUrl: string | null;
-                            role: {
-                                /** @example rol_builtin_member */
-                                id: string;
-                                /** @example Member */
-                                name: string;
-                            };
-                            /** Format: date-time */
-                            joinedAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        patch: operations["organizations.changeMemberRole"];
         trace?: never;
     };
-    "/v1/organizations/{id}/roles": {
+    "/v1/organizations/{organizationId}/roles": {
         parameters: {
             query?: never;
             header?: never;
@@ -2697,83 +547,7 @@ export interface paths {
             cookie?: never;
         };
         /** Roles members can be given (organization and project scopes) */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example rol_builtin_member */
-                                id: string;
-                                /** @description Set for built-in roles. */
-                                key: ("owner" | "admin" | "member" | "editor" | "viewer") | null;
-                                name: string;
-                                /** @enum {string} */
-                                scope: "organization" | "project";
-                                /**
-                                 * @example [
-                                 *       "projects.create",
-                                 *       "project.view",
-                                 *       "studio:apps.publish"
-                                 *     ]
-                                 */
-                                permissions: string[];
-                                /** Format: date-time */
-                                createdAt: string;
-                                /** Format: date-time */
-                                updatedAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["organizations.listRoles"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2782,7 +556,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/invitations": {
+    "/v1/organizations/{organizationId}/invitations": {
         parameters: {
             query?: never;
             header?: never;
@@ -2793,237 +567,20 @@ export interface paths {
          * Pending invitations (members.invite)
          * @description Invitations past their expiry are listed as `expired` until reissued.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example inv_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                organization: {
-                                    /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    name: string;
-                                };
-                                email: string;
-                                role: {
-                                    /** @example rol_builtin_member */
-                                    id: string;
-                                    /** @example Member */
-                                    name: string;
-                                };
-                                /** @enum {string} */
-                                status: "pending" | "accepted" | "declined" | "revoked" | "expired";
-                                invitedBy: {
-                                    /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    accountId: string;
-                                    firstName: string | null;
-                                };
-                                /** Format: date-time */
-                                expiresAt: string;
-                                respondedAt: string | null;
-                                /** Format: date-time */
-                                createdAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["organizations.listInvitations"];
         put?: never;
         /**
          * Invite an email with a role (members.invite)
          * @description Emails a link built from `invitationUrlTemplate`, valid 7 days. Inviting an email with a pending invitation sends a new link with the new role. Only owners invite as owner.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: email
-                         * @example bob@example.com
-                         */
-                        email: string;
-                        /**
-                         * @description An organization role.
-                         * @example rol_builtin_member
-                         */
-                        roleId: string;
-                    };
-                };
-            };
-            responses: {
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example inv_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organization: {
-                                /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                name: string;
-                            };
-                            email: string;
-                            role: {
-                                /** @example rol_builtin_member */
-                                id: string;
-                                /** @example Member */
-                                name: string;
-                            };
-                            /** @enum {string} */
-                            status: "pending" | "accepted" | "declined" | "revoked" | "expired";
-                            invitedBy: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                firstName: string | null;
-                            };
-                            /** Format: date-time */
-                            expiresAt: string;
-                            respondedAt: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["organizations.invite"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/invitations/{invitationId}": {
+    "/v1/organizations/{organizationId}/invitations/{invitationId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3034,76 +591,13 @@ export interface paths {
         put?: never;
         post?: never;
         /** Revoke a pending invitation (members.invite) */
-        delete: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                    invitationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Invitation revoked. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        delete: operations["organizations.revokeInvitation"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/access-requests": {
+    "/v1/organizations/{organizationId}/access-requests": {
         parameters: {
             query?: never;
             header?: never;
@@ -3111,248 +605,20 @@ export interface paths {
             cookie?: never;
         };
         /** Pending access requests (members.invite) */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example acr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                organizationId: string;
-                                requester: {
-                                    /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    accountId: string;
-                                    email: string | null;
-                                    firstName: string | null;
-                                    avatarUrl: string | null;
-                                };
-                                message: string | null;
-                                /** @enum {string} */
-                                status: "pending" | "accepted" | "refused" | "cancelled";
-                                /** @description Role given when accepted. */
-                                roleId: string | null;
-                                /** Format: date-time */
-                                createdAt: string;
-                                decidedAt: string | null;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["organizations.listAccessRequests"];
         put?: never;
         /**
          * Ask to join an organization
          * @description For a person with access who is not a member. Members holding `members.invite` are emailed a link built from `accessRequestUrlTemplate`. Asking again returns the pending request (200) instead of creating one (201).
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Shown to the members who review the request.
-                         * @example Hi, I work on the Acme project.
-                         */
-                        message?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description A request was already pending. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example acr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            organizationId: string;
-                            requester: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                email: string | null;
-                                firstName: string | null;
-                                avatarUrl: string | null;
-                            };
-                            message: string | null;
-                            /** @enum {string} */
-                            status: "pending" | "accepted" | "refused" | "cancelled";
-                            /** @description Role given when accepted. */
-                            roleId: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            decidedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Request created. */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example acr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            organizationId: string;
-                            requester: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                email: string | null;
-                                firstName: string | null;
-                                avatarUrl: string | null;
-                            };
-                            message: string | null;
-                            /** @enum {string} */
-                            status: "pending" | "accepted" | "refused" | "cancelled";
-                            /** @description Role given when accepted. */
-                            roleId: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            decidedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["organizations.requestAccess"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/access-requests/{requestId}/accept": {
+    "/v1/organizations/{organizationId}/access-requests/{requestId}/accept": {
         parameters: {
             query?: never;
             header?: never;
@@ -3365,117 +631,14 @@ export interface paths {
          * Accept an access request with a role (members.invite)
          * @description The requester becomes a member and is emailed. Only owners give the owner role.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                    requestId: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description An organization role.
-                         * @example rol_builtin_member
-                         */
-                        roleId: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example acr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            organizationId: string;
-                            requester: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                email: string | null;
-                                firstName: string | null;
-                                avatarUrl: string | null;
-                            };
-                            message: string | null;
-                            /** @enum {string} */
-                            status: "pending" | "accepted" | "refused" | "cancelled";
-                            /** @description Role given when accepted. */
-                            roleId: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            decidedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["organizations.acceptAccessRequest"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/access-requests/{requestId}/refuse": {
+    "/v1/organizations/{organizationId}/access-requests/{requestId}/refuse": {
         parameters: {
             query?: never;
             header?: never;
@@ -3485,98 +648,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Refuse an access request (members.invite); the requester is emailed */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                    requestId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example acr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            organizationId: string;
-                            requester: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                email: string | null;
-                                firstName: string | null;
-                                avatarUrl: string | null;
-                            };
-                            message: string | null;
-                            /** @enum {string} */
-                            status: "pending" | "accepted" | "refused" | "cancelled";
-                            /** @description Role given when accepted. */
-                            roleId: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            decidedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["organizations.refuseAccessRequest"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/access-requests/{requestId}": {
+    "/v1/organizations/{organizationId}/access-requests/{requestId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3587,66 +666,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Cancel the own pending access request */
-        delete: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                    requestId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Request cancelled. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        delete: operations["organizations.cancelAccessRequest"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3660,75 +680,7 @@ export interface paths {
             cookie?: never;
         };
         /** Pending invitations sent to the signed-in person’s email address */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example inv_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                organization: {
-                                    /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    name: string;
-                                };
-                                email: string;
-                                role: {
-                                    /** @example rol_builtin_member */
-                                    id: string;
-                                    /** @example Member */
-                                    name: string;
-                                };
-                                /** @enum {string} */
-                                status: "pending" | "accepted" | "declined" | "revoked" | "expired";
-                                invitedBy: {
-                                    /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    accountId: string;
-                                    firstName: string | null;
-                                };
-                                /** Format: date-time */
-                                expiresAt: string;
-                                respondedAt: string | null;
-                                /** Format: date-time */
-                                createdAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["invitations.list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3750,98 +702,7 @@ export interface paths {
          * What an invitation link is about, before signing in
          * @description Accepted, declined, revoked and expired invitations are still described.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Token of the invitation link (the `{token}` of `invitationUrlTemplate`).
-                         * @example n3Jv0d7oQ2xk9Yt1Rr4c8Wm6Zs5Lp0Aa2Bb3Cc4Dd5E
-                         */
-                        token: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example inv_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organization: {
-                                /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                name: string;
-                            };
-                            email: string;
-                            role: {
-                                /** @example rol_builtin_member */
-                                id: string;
-                                /** @example Member */
-                                name: string;
-                            };
-                            /** @enum {string} */
-                            status: "pending" | "accepted" | "declined" | "revoked" | "expired";
-                            invitedBy: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                firstName: string | null;
-                            };
-                            /** Format: date-time */
-                            expiresAt: string;
-                            respondedAt: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["invitations.inspect"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3861,128 +722,14 @@ export interface paths {
          * Accept an invitation sent to the signed-in person’s email address
          * @description Attaches the account to the organization. A person on the waitlist gets access when the instance enables `invitationsGrantAccess`, `ACCESS_PENDING` otherwise.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Token of the invitation link (the `{token}` of `invitationUrlTemplate`).
-                         * @example n3Jv0d7oQ2xk9Yt1Rr4c8Wm6Zs5Lp0Aa2Bb3Cc4Dd5E
-                         */
-                        token: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @enum {string} */
-                            kind: "PERSONAL" | "TEAM";
-                            /** @description null for a PERSONAL organization: the front shows its own label, never a made-up name. */
-                            name: string | null;
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            createdBy: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                            /**
-                             * @description The signed-in person’s membership (to leave the organization).
-                             * @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4
-                             */
-                            membershipId: string;
-                            /** @description The signed-in person’s role. */
-                            role: {
-                                /** @example rol_builtin_member */
-                                id: string;
-                                /** @example Member */
-                                name: string;
-                            };
-                            /**
-                             * @description Effective permissions of the signed-in person in this organization.
-                             * @example [
-                             *       "projects.create",
-                             *       "project.view",
-                             *       "studio:apps.publish"
-                             *     ]
-                             */
-                            permissions: string[];
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["invitations.accept"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/invitations/{id}/accept": {
+    "/v1/invitations/{invitationId}/accept": {
         parameters: {
             query?: never;
             header?: never;
@@ -3995,104 +742,7 @@ export interface paths {
          * Accept an invitation by its id, as the signed-in person it was sent to
          * @description For an invitation of the signed-in person’s own list (`GET /v1/invitations`), without the emailed link: an "accept" button, a command line. The person’s email address must be verified (`EMAIL_NOT_VERIFIED` otherwise) and equal to the invitation’s. An invitation sent to another address is not found, like an unknown id. Same effect as accepting with the link: the membership, `ACCESS_PENDING` for a person on the waitlist unless the instance enables `invitationsGrantAccess`, `INVITATION_NOT_PENDING` once accepted, declined, revoked or expired (`details.status`).
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @enum {string} */
-                            kind: "PERSONAL" | "TEAM";
-                            /** @description null for a PERSONAL organization: the front shows its own label, never a made-up name. */
-                            name: string | null;
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            createdBy: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                            /**
-                             * @description The signed-in person’s membership (to leave the organization).
-                             * @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4
-                             */
-                            membershipId: string;
-                            /** @description The signed-in person’s role. */
-                            role: {
-                                /** @example rol_builtin_member */
-                                id: string;
-                                /** @example Member */
-                                name: string;
-                            };
-                            /**
-                             * @description Effective permissions of the signed-in person in this organization.
-                             * @example [
-                             *       "projects.create",
-                             *       "project.view",
-                             *       "studio:apps.publish"
-                             *     ]
-                             */
-                            permissions: string[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["invitations.acceptById"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4109,93 +759,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Decline an invitation sent to the signed-in person’s email address */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Token of the invitation link (the `{token}` of `invitationUrlTemplate`).
-                         * @example n3Jv0d7oQ2xk9Yt1Rr4c8Wm6Zs5Lp0Aa2Bb3Cc4Dd5E
-                         */
-                        token: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Invitation declined. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["invitations.decline"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/directory/organizations/{id}": {
+    "/v1/directory/organizations/{organizationId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4206,67 +777,7 @@ export interface paths {
          * An organization, read by your backend without a person
          * @description A deleted organization is not found: after a missed `organization.deleted` event, a 404 here says so.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @enum {string} */
-                            kind: "PERSONAL" | "TEAM";
-                            /** @description null for a PERSONAL organization: the front shows its own label, never a made-up name. */
-                            name: string | null;
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            createdBy: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["directory.getOrganization"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4275,7 +786,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/directory/organizations/{id}/members": {
+    "/v1/directory/organizations/{organizationId}/members": {
         parameters: {
             query?: never;
             header?: never;
@@ -4283,72 +794,7 @@ export interface paths {
             cookie?: never;
         };
         /** Members of an organization with their roles, without a person */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                email: string | null;
-                                firstName: string | null;
-                                avatarUrl: string | null;
-                                role: {
-                                    /** @example rol_builtin_member */
-                                    id: string;
-                                    /** @example Member */
-                                    name: string;
-                                };
-                                /** Format: date-time */
-                                joinedAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["directory.listMembers"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4357,7 +803,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/directory/organizations/{id}/invitations": {
+    "/v1/directory/organizations/{organizationId}/invitations": {
         parameters: {
             query?: never;
             header?: never;
@@ -4368,83 +814,7 @@ export interface paths {
          * Pending invitations of an organization, without a person
          * @description Expired ones included, reported as `expired`. Never the link token.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example inv_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                organization: {
-                                    /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    name: string;
-                                };
-                                email: string;
-                                role: {
-                                    /** @example rol_builtin_member */
-                                    id: string;
-                                    /** @example Member */
-                                    name: string;
-                                };
-                                /** @enum {string} */
-                                status: "pending" | "accepted" | "declined" | "revoked" | "expired";
-                                invitedBy: {
-                                    /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    accountId: string;
-                                    firstName: string | null;
-                                };
-                                /** Format: date-time */
-                                expiresAt: string;
-                                respondedAt: string | null;
-                                /** Format: date-time */
-                                createdAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["directory.listInvitations"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4461,79 +831,7 @@ export interface paths {
             cookie?: never;
         };
         /** The organizations an account belongs to, with its role in each, without a person */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    accountId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Organizations not deleted, oldest membership first. */
-                            items: {
-                                organization: {
-                                    /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    /** @enum {string} */
-                                    kind: "PERSONAL" | "TEAM";
-                                    /** @description null for a PERSONAL organization. */
-                                    name: string | null;
-                                };
-                                /**
-                                 * @description The account’s membership, as the `member.*` events name it.
-                                 * @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4
-                                 */
-                                membershipId: string;
-                                role: {
-                                    /** @example rol_builtin_member */
-                                    id: string;
-                                    /** @example Member */
-                                    name: string;
-                                };
-                                /** Format: date-time */
-                                joinedAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["directory.listAccountOrganizations"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4542,7 +840,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/projects": {
+    "/v1/organizations/{organizationId}/projects": {
         parameters: {
             query?: never;
             header?: never;
@@ -4553,238 +851,13 @@ export interface paths {
          * Projects of an organization the signed-in person can see
          * @description Members see the projects visible to the organization, and restricted ones they are in (all of them with `projects.view_all`); guests see only the projects shared with them. Most recently changed first.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                organization: {
-                                    /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    /** @description null for a PERSONAL organization. */
-                                    name: string | null;
-                                };
-                                name: string;
-                                /** @enum {string} */
-                                visibility: "organization" | "restricted";
-                                /** @example app_42 */
-                                externalReference: string | null;
-                                metadata: {
-                                    [key: string]: unknown;
-                                };
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                createdBy: string;
-                                /** Format: date-time */
-                                createdAt: string;
-                                /** Format: date-time */
-                                updatedAt: string;
-                                /** @description Pinned by the signed-in person. */
-                                pinned: boolean;
-                                /** @description The signed-in person’s project role, when they are a project member. */
-                                role: {
-                                    /** @example rol_builtin_viewer */
-                                    id: string;
-                                    /** @example Viewer */
-                                    name: string;
-                                } | null;
-                                /**
-                                 * @description Effective permissions of the signed-in person on the project.
-                                 * @example [
-                                 *       "project.edit",
-                                 *       "project.view"
-                                 *     ]
-                                 */
-                                permissions: string[];
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["projects.list"];
         put?: never;
         /**
          * Create a project (projects.create)
          * @description The creator becomes a project member with the editor role.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example Landing page */
-                        name: string;
-                        /**
-                         * @description Defaults to the instance's setting.
-                         * @enum {string}
-                         */
-                        visibility?: "organization" | "restricted";
-                        /**
-                         * @description Free reference to an object of your product (e.g. an app id). Pilo never calls the referenced system.
-                         * @example app_42
-                         */
-                        externalReference?: string | null;
-                        /**
-                         * @description Your own JSON object (16 KB at most).
-                         * @example {
-                         *       "color": "blue"
-                         *     }
-                         */
-                        metadata?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            responses: {
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organization: {
-                                /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @description null for a PERSONAL organization. */
-                                name: string | null;
-                            };
-                            name: string;
-                            /** @enum {string} */
-                            visibility: "organization" | "restricted";
-                            /** @example app_42 */
-                            externalReference: string | null;
-                            metadata: {
-                                [key: string]: unknown;
-                            };
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            createdBy: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                            /** @description Pinned by the signed-in person. */
-                            pinned: boolean;
-                            /** @description The signed-in person’s project role, when they are a project member. */
-                            role: {
-                                /** @example rol_builtin_viewer */
-                                id: string;
-                                /** @example Viewer */
-                                name: string;
-                            } | null;
-                            /**
-                             * @description Effective permissions of the signed-in person on the project.
-                             * @example [
-                             *       "project.edit",
-                             *       "project.view"
-                             *     ]
-                             */
-                            permissions: string[];
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["projects.create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4799,92 +872,7 @@ export interface paths {
             cookie?: never;
         };
         /** Projects shared with the signed-in person in organizations they are not a member of */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                organization: {
-                                    /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    /** @description null for a PERSONAL organization. */
-                                    name: string | null;
-                                };
-                                name: string;
-                                /** @enum {string} */
-                                visibility: "organization" | "restricted";
-                                /** @example app_42 */
-                                externalReference: string | null;
-                                metadata: {
-                                    [key: string]: unknown;
-                                };
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                createdBy: string;
-                                /** Format: date-time */
-                                createdAt: string;
-                                /** Format: date-time */
-                                updatedAt: string;
-                                /** @description Pinned by the signed-in person. */
-                                pinned: boolean;
-                                /** @description The signed-in person’s project role, when they are a project member. */
-                                role: {
-                                    /** @example rol_builtin_viewer */
-                                    id: string;
-                                    /** @example Viewer */
-                                    name: string;
-                                } | null;
-                                /**
-                                 * @description Effective permissions of the signed-in person on the project.
-                                 * @example [
-                                 *       "project.edit",
-                                 *       "project.view"
-                                 *     ]
-                                 */
-                                permissions: string[];
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["projects.listShared"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4904,297 +892,21 @@ export interface paths {
          * « Is this project the person’s, with which permissions and which reference »
          * @description Checked on every opening of the project.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organization: {
-                                /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @description null for a PERSONAL organization. */
-                                name: string | null;
-                            };
-                            name: string;
-                            /** @enum {string} */
-                            visibility: "organization" | "restricted";
-                            /** @example app_42 */
-                            externalReference: string | null;
-                            metadata: {
-                                [key: string]: unknown;
-                            };
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            createdBy: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                            /** @description Pinned by the signed-in person. */
-                            pinned: boolean;
-                            /** @description The signed-in person’s project role, when they are a project member. */
-                            role: {
-                                /** @example rol_builtin_viewer */
-                                id: string;
-                                /** @example Viewer */
-                                name: string;
-                            } | null;
-                            /**
-                             * @description Effective permissions of the signed-in person on the project.
-                             * @example [
-                             *       "project.edit",
-                             *       "project.view"
-                             *     ]
-                             */
-                            permissions: string[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["projects.get"];
         put?: never;
         post?: never;
         /**
          * Delete a project (project.delete)
          * @description Logical deletion: the project disappears everywhere.
          */
-        delete: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Project deleted. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        delete: operations["projects.delete"];
         options?: never;
         head?: never;
         /**
          * Change a project
          * @description Name, external reference and metadata need `project.edit`; the visibility needs `project.share`.
          */
-        patch: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example Landing page */
-                        name?: string;
-                        /**
-                         * @description `organization`: every member of the organization sees it. `restricted`: its project members only, and organization roles holding `projects.view_all`.
-                         * @enum {string}
-                         */
-                        visibility?: "organization" | "restricted";
-                        /**
-                         * @description Free reference to an object of your product (e.g. an app id). Pilo never calls the referenced system.
-                         * @example app_42
-                         */
-                        externalReference?: string | null;
-                        /**
-                         * @description Your own JSON object (16 KB at most).
-                         * @example {
-                         *       "color": "blue"
-                         *     }
-                         */
-                        metadata?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organization: {
-                                /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @description null for a PERSONAL organization. */
-                                name: string | null;
-                            };
-                            name: string;
-                            /** @enum {string} */
-                            visibility: "organization" | "restricted";
-                            /** @example app_42 */
-                            externalReference: string | null;
-                            metadata: {
-                                [key: string]: unknown;
-                            };
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            createdBy: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                            /** @description Pinned by the signed-in person. */
-                            pinned: boolean;
-                            /** @description The signed-in person’s project role, when they are a project member. */
-                            role: {
-                                /** @example rol_builtin_viewer */
-                                id: string;
-                                /** @example Viewer */
-                                name: string;
-                            } | null;
-                            /**
-                             * @description Effective permissions of the signed-in person on the project.
-                             * @example [
-                             *       "project.edit",
-                             *       "project.view"
-                             *     ]
-                             */
-                            permissions: string[];
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        patch: operations["projects.update"];
         trace?: never;
     };
     "/v1/projects/{projectId}/pin": {
@@ -5206,116 +918,10 @@ export interface paths {
         };
         get?: never;
         /** Pin a project for the signed-in person */
-        put: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Project pinned. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        put: operations["projects.pin"];
         post?: never;
         /** Unpin a project for the signed-in person */
-        delete: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Project unpinned. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        delete: operations["projects.unpin"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5329,201 +935,13 @@ export interface paths {
             cookie?: never;
         };
         /** People the project is shared with */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example pmb_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                email: string | null;
-                                firstName: string | null;
-                                avatarUrl: string | null;
-                                role: {
-                                    /** @example rol_builtin_viewer */
-                                    id: string;
-                                    /** @example Viewer */
-                                    name: string;
-                                };
-                                /** @description false for guests from outside the organization. */
-                                organizationMember: boolean;
-                                /** Format: date-time */
-                                addedAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["projects.listMembers"];
         put?: never;
         /**
          * Share a project with a member of its organization (project.share)
          * @description People outside the organization are invited instead (`NOT_ORGANIZATION_MEMBER`).
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description A member of the project’s organization.
-                         * @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4
-                         */
-                        accountId: string;
-                        /**
-                         * @description A project role.
-                         * @example rol_builtin_viewer
-                         */
-                        roleId: string;
-                    };
-                };
-            };
-            responses: {
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example pmb_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            accountId: string;
-                            email: string | null;
-                            firstName: string | null;
-                            avatarUrl: string | null;
-                            role: {
-                                /** @example rol_builtin_viewer */
-                                id: string;
-                                /** @example Viewer */
-                                name: string;
-                            };
-                            /** @description false for guests from outside the organization. */
-                            organizationMember: boolean;
-                            /** Format: date-time */
-                            addedAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["projects.addMember"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5541,157 +959,11 @@ export interface paths {
         put?: never;
         post?: never;
         /** Remove someone from a project (project.share), or leave it */
-        delete: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    memberId: string;
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Project member removed. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        delete: operations["projects.removeMember"];
         options?: never;
         head?: never;
         /** Change a project member’s role (project.share) */
-        patch: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    memberId: string;
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description A project role.
-                         * @example rol_builtin_viewer
-                         */
-                        roleId: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example pmb_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            accountId: string;
-                            email: string | null;
-                            firstName: string | null;
-                            avatarUrl: string | null;
-                            role: {
-                                /** @example rol_builtin_viewer */
-                                id: string;
-                                /** @example Viewer */
-                                name: string;
-                            };
-                            /** @description false for guests from outside the organization. */
-                            organizationMember: boolean;
-                            /** Format: date-time */
-                            addedAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        patch: operations["projects.changeMemberRole"];
         trace?: never;
     };
     "/v1/projects/{projectId}/invitations": {
@@ -5702,242 +974,13 @@ export interface paths {
             cookie?: never;
         };
         /** Pending invitations of the project (project.share) */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example pinv_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                project: {
-                                    /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    name: string;
-                                };
-                                organization: {
-                                    /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    /** @description null for a PERSONAL organization. */
-                                    name: string | null;
-                                };
-                                email: string;
-                                role: {
-                                    /** @example rol_builtin_viewer */
-                                    id: string;
-                                    /** @example Viewer */
-                                    name: string;
-                                };
-                                /** @enum {string} */
-                                status: "pending" | "accepted" | "declined" | "revoked" | "expired";
-                                invitedBy: {
-                                    /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    accountId: string;
-                                    firstName: string | null;
-                                };
-                                /** Format: date-time */
-                                expiresAt: string;
-                                respondedAt: string | null;
-                                /** Format: date-time */
-                                createdAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["projects.listInvitations"];
         put?: never;
         /**
          * Invite an email to the project with a project role (project.share)
          * @description The way to share a project with someone outside the organization. Emails a link built from the project `invitationUrlTemplate`, valid 7 days; inviting an email with a pending invitation sends a new link with the new role.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * Format: email
-                         * @example gus@example.com
-                         */
-                        email: string;
-                        /**
-                         * @description A project role.
-                         * @example rol_builtin_viewer
-                         */
-                        roleId: string;
-                    };
-                };
-            };
-            responses: {
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example pinv_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            project: {
-                                /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                name: string;
-                            };
-                            organization: {
-                                /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @description null for a PERSONAL organization. */
-                                name: string | null;
-                            };
-                            email: string;
-                            role: {
-                                /** @example rol_builtin_viewer */
-                                id: string;
-                                /** @example Viewer */
-                                name: string;
-                            };
-                            /** @enum {string} */
-                            status: "pending" | "accepted" | "declined" | "revoked" | "expired";
-                            invitedBy: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                firstName: string | null;
-                            };
-                            /** Format: date-time */
-                            expiresAt: string;
-                            respondedAt: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["projects.invite"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5955,70 +998,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Revoke a pending project invitation (project.share) */
-        delete: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    invitationId: string;
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Invitation revoked. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        delete: operations["projects.revokeInvitation"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6032,241 +1012,13 @@ export interface paths {
             cookie?: never;
         };
         /** Pending access requests of the project (project.share) */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example pacr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                projectId: string;
-                                requester: {
-                                    /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    accountId: string;
-                                    email: string | null;
-                                    firstName: string | null;
-                                    avatarUrl: string | null;
-                                };
-                                message: string | null;
-                                /** @enum {string} */
-                                status: "pending" | "accepted" | "refused" | "cancelled";
-                                /** @description Project role given when accepted. */
-                                roleId: string | null;
-                                /** Format: date-time */
-                                createdAt: string;
-                                decidedAt: string | null;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["projects.listAccessRequests"];
         put?: never;
         /**
          * Ask to see a project
          * @description For a person with access who cannot see the project (`ALREADY_HAS_ACCESS` otherwise). People holding `project.share` are emailed a link built from the project `accessRequestUrlTemplate`. Asking again returns the pending request (200) instead of creating one (201).
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Shown to the people who review the request.
-                         * @example Hi, I work on this client.
-                         */
-                        message?: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description A request was already pending. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example pacr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            projectId: string;
-                            requester: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                email: string | null;
-                                firstName: string | null;
-                                avatarUrl: string | null;
-                            };
-                            message: string | null;
-                            /** @enum {string} */
-                            status: "pending" | "accepted" | "refused" | "cancelled";
-                            /** @description Project role given when accepted. */
-                            roleId: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            decidedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Request created. */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example pacr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            projectId: string;
-                            requester: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                email: string | null;
-                                firstName: string | null;
-                                avatarUrl: string | null;
-                            };
-                            message: string | null;
-                            /** @enum {string} */
-                            status: "pending" | "accepted" | "refused" | "cancelled";
-                            /** @description Project role given when accepted. */
-                            roleId: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            decidedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
-                429: {
-                    headers: {
-                        /** @description Seconds to wait. */
-                        "Retry-After"?: number;
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["projects.requestAccess"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6286,110 +1038,7 @@ export interface paths {
          * Accept a project access request with a project role (project.share)
          * @description The requester becomes a project member and is emailed.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                    requestId: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description A project role.
-                         * @example rol_builtin_viewer
-                         */
-                        roleId: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example pacr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            projectId: string;
-                            requester: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                email: string | null;
-                                firstName: string | null;
-                                avatarUrl: string | null;
-                            };
-                            message: string | null;
-                            /** @enum {string} */
-                            status: "pending" | "accepted" | "refused" | "cancelled";
-                            /** @description Project role given when accepted. */
-                            roleId: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            decidedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["projects.acceptAccessRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6406,91 +1055,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Refuse a project access request (project.share); the requester is emailed */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                    requestId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example pacr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            projectId: string;
-                            requester: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                email: string | null;
-                                firstName: string | null;
-                                avatarUrl: string | null;
-                            };
-                            message: string | null;
-                            /** @enum {string} */
-                            status: "pending" | "accepted" | "refused" | "cancelled";
-                            /** @description Project role given when accepted. */
-                            roleId: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            decidedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["projects.refuseAccessRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6508,66 +1073,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Cancel the own pending project access request */
-        delete: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    projectId: string;
-                    requestId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Request cancelled. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        delete: operations["projects.cancelAccessRequest"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6581,81 +1087,7 @@ export interface paths {
             cookie?: never;
         };
         /** Pending project invitations sent to the signed-in person’s email */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example pinv_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                project: {
-                                    /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    name: string;
-                                };
-                                organization: {
-                                    /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    /** @description null for a PERSONAL organization. */
-                                    name: string | null;
-                                };
-                                email: string;
-                                role: {
-                                    /** @example rol_builtin_viewer */
-                                    id: string;
-                                    /** @example Viewer */
-                                    name: string;
-                                };
-                                /** @enum {string} */
-                                status: "pending" | "accepted" | "declined" | "revoked" | "expired";
-                                invitedBy: {
-                                    /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    accountId: string;
-                                    firstName: string | null;
-                                };
-                                /** Format: date-time */
-                                expiresAt: string;
-                                respondedAt: string | null;
-                                /** Format: date-time */
-                                createdAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["projectInvitations.list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6677,104 +1109,7 @@ export interface paths {
          * What a project invitation link is about, before signing in
          * @description Accepted, declined, revoked and expired invitations are still described.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Token of the invitation link (the `{token}` of `invitationUrlTemplate`).
-                         * @example n3Jv0d7oQ2xk9Yt1Rr4c8Wm6Zs5Lp0Aa2Bb3Cc4Dd5E
-                         */
-                        token: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example pinv_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            project: {
-                                /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                name: string;
-                            };
-                            organization: {
-                                /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @description null for a PERSONAL organization. */
-                                name: string | null;
-                            };
-                            email: string;
-                            role: {
-                                /** @example rol_builtin_viewer */
-                                id: string;
-                                /** @example Viewer */
-                                name: string;
-                            };
-                            /** @enum {string} */
-                            status: "pending" | "accepted" | "declined" | "revoked" | "expired";
-                            invitedBy: {
-                                /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                accountId: string;
-                                firstName: string | null;
-                            };
-                            /** Format: date-time */
-                            expiresAt: string;
-                            respondedAt: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["projectInvitations.inspect"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6794,127 +1129,7 @@ export interface paths {
          * Accept a project invitation sent to the signed-in person’s email
          * @description Adds the account to the project. A person on the waitlist gets access when the instance enables the project `invitationsGrantAccess`, `ACCESS_PENDING` otherwise.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Token of the invitation link (the `{token}` of `invitationUrlTemplate`).
-                         * @example n3Jv0d7oQ2xk9Yt1Rr4c8Wm6Zs5Lp0Aa2Bb3Cc4Dd5E
-                         */
-                        token: string;
-                    };
-                };
-            };
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organization: {
-                                /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @description null for a PERSONAL organization. */
-                                name: string | null;
-                            };
-                            name: string;
-                            /** @enum {string} */
-                            visibility: "organization" | "restricted";
-                            /** @example app_42 */
-                            externalReference: string | null;
-                            metadata: {
-                                [key: string]: unknown;
-                            };
-                            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            createdBy: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                            /** @description Pinned by the signed-in person. */
-                            pinned: boolean;
-                            /** @description The signed-in person’s project role, when they are a project member. */
-                            role: {
-                                /** @example rol_builtin_viewer */
-                                id: string;
-                                /** @example Viewer */
-                                name: string;
-                            } | null;
-                            /**
-                             * @description Effective permissions of the signed-in person on the project.
-                             * @example [
-                             *       "project.edit",
-                             *       "project.view"
-                             *     ]
-                             */
-                            permissions: string[];
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["projectInvitations.accept"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6931,86 +1146,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Decline a project invitation sent to the signed-in person’s email */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Token of the invitation link (the `{token}` of `invitationUrlTemplate`).
-                         * @example n3Jv0d7oQ2xk9Yt1Rr4c8Wm6Zs5Lp0Aa2Bb3Cc4Dd5E
-                         */
-                        token: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Invitation declined. */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["projectInvitations.decline"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7028,124 +1164,7 @@ export interface paths {
          * Active products available on a market, described in a locale
          * @description Prices resolve per cadence: the market price, else the default price in the market currency. Products without any resolved price are left out.
          */
-        get: {
-            parameters: {
-                query?: {
-                    locale?: string;
-                    market?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example PRO */
-                                key: string;
-                                /** @enum {string} */
-                                kind: "plan" | "add_on" | "service";
-                                group: {
-                                    key: string;
-                                    /** @enum {string} */
-                                    selection: "SINGLE" | "MULTIPLE";
-                                } | null;
-                                revision: number;
-                                /** @description Locale of the description returned; null without translation. */
-                                locale: string | null;
-                                name: string;
-                                shortDescription: string | null;
-                                description: string | null;
-                                highlights: string[];
-                                entitlements: {
-                                    key: string;
-                                    /** @enum {string} */
-                                    type: "boolean" | "limit";
-                                    /** @enum {string} */
-                                    mode: "SET" | "INCREMENT";
-                                    value: boolean | number | "unlimited";
-                                }[];
-                                allocations: {
-                                    unit: string;
-                                    amount: number;
-                                    /** @enum {string} */
-                                    cadence: "once" | "week" | "month" | "year";
-                                    expiration: ("end_of_period" | "never" | "after") | null;
-                                    expirationDays: number | null;
-                                }[];
-                                /** @description Your own key-value pairs, as you set them. */
-                                metadata: {
-                                    [key: string]: string;
-                                };
-                                /** @description One per cadence, resolved for the market. */
-                                prices: {
-                                    /** @example prc_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    /** @description Market key; null for the default price. */
-                                    market: string | null;
-                                    /** @enum {string} */
-                                    type: "recurring" | "one_time";
-                                    amount: number;
-                                    currency: string;
-                                    interval: ("month" | "year") | null;
-                                    intervalCount: number;
-                                    trialDays: number | null;
-                                    active: boolean;
-                                    /** @description Your own key-value pairs, as you set them. */
-                                    metadata: {
-                                        [key: string]: string;
-                                    };
-                                    /** Format: date-time */
-                                    createdAt: string;
-                                }[];
-                            }[];
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["catalog.listProducts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7162,124 +1181,7 @@ export interface paths {
             cookie?: never;
         };
         /** One product as available on a market, described in a locale */
-        get: {
-            parameters: {
-                query?: {
-                    locale?: string;
-                    market?: string;
-                };
-                header?: never;
-                path: {
-                    key: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example PRO */
-                            key: string;
-                            /** @enum {string} */
-                            kind: "plan" | "add_on" | "service";
-                            group: {
-                                key: string;
-                                /** @enum {string} */
-                                selection: "SINGLE" | "MULTIPLE";
-                            } | null;
-                            revision: number;
-                            /** @description Locale of the description returned; null without translation. */
-                            locale: string | null;
-                            name: string;
-                            shortDescription: string | null;
-                            description: string | null;
-                            highlights: string[];
-                            entitlements: {
-                                key: string;
-                                /** @enum {string} */
-                                type: "boolean" | "limit";
-                                /** @enum {string} */
-                                mode: "SET" | "INCREMENT";
-                                value: boolean | number | "unlimited";
-                            }[];
-                            allocations: {
-                                unit: string;
-                                amount: number;
-                                /** @enum {string} */
-                                cadence: "once" | "week" | "month" | "year";
-                                expiration: ("end_of_period" | "never" | "after") | null;
-                                expirationDays: number | null;
-                            }[];
-                            /** @description Your own key-value pairs, as you set them. */
-                            metadata: {
-                                [key: string]: string;
-                            };
-                            /** @description One per cadence, resolved for the market. */
-                            prices: {
-                                /** @example prc_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @description Market key; null for the default price. */
-                                market: string | null;
-                                /** @enum {string} */
-                                type: "recurring" | "one_time";
-                                amount: number;
-                                currency: string;
-                                interval: ("month" | "year") | null;
-                                intervalCount: number;
-                                trialDays: number | null;
-                                active: boolean;
-                                /** @description Your own key-value pairs, as you set them. */
-                                metadata: {
-                                    [key: string]: string;
-                                };
-                                /** Format: date-time */
-                                createdAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["catalog.getProduct"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7288,7 +1190,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/entitlements": {
+    "/v1/organizations/{organizationId}/entitlements": {
         parameters: {
             query?: never;
             header?: never;
@@ -7299,80 +1201,7 @@ export interface paths {
          * Effective entitlements of the organization
          * @description Combined from its plan and add-ons. Pilo enforces only entitlements on its own resources; your backend enforces the others.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /**
-                             * @example {
-                             *       "projects.max": 20,
-                             *       "members.max": 5,
-                             *       "custom_domain": true
-                             *     }
-                             */
-                            entitlements: {
-                                [key: string]: boolean | number | "unlimited";
-                            };
-                            /** @description Active product of the instance's primary group. */
-                            primaryProduct: {
-                                key: string;
-                                name: string;
-                                revision: number;
-                                /** @enum {string} */
-                                origin: "subscription" | "purchase";
-                            } | null;
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["commerce.getEntitlements"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7381,7 +1210,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/subscriptions": {
+    "/v1/organizations/{organizationId}/subscriptions": {
         parameters: {
             query?: never;
             header?: never;
@@ -7389,147 +1218,7 @@ export interface paths {
             cookie?: never;
         };
         /** Live subscriptions of the organization (billing.manage) */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example sub_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                organizationId: string;
-                                product: {
-                                    key: string;
-                                    name: string;
-                                    /** @enum {string} */
-                                    kind: "plan" | "add_on" | "service";
-                                };
-                                revision: number;
-                                price: {
-                                    /** @example prc_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    /** @description Market key; null for the default price. */
-                                    market: string | null;
-                                    /** @enum {string} */
-                                    type: "recurring" | "one_time";
-                                    amount: number;
-                                    currency: string;
-                                    interval: ("month" | "year") | null;
-                                    intervalCount: number;
-                                    trialDays: number | null;
-                                    active: boolean;
-                                    /** @description Your own key-value pairs, as you set them. */
-                                    metadata: {
-                                        [key: string]: string;
-                                    };
-                                    /** Format: date-time */
-                                    createdAt: string;
-                                };
-                                quantity: number;
-                                /** @enum {string} */
-                                status: "active" | "canceled" | "ended";
-                                /**
-                                 * @description AUTONOMOUS: renews by itself (admin, free); BILLING: a paid subscription, advanced and ended by billing only.
-                                 * @enum {string}
-                                 */
-                                management: "AUTONOMOUS" | "BILLING";
-                                /** Format: date-time */
-                                startedAt: string;
-                                currentPeriod: {
-                                    /** Format: date-time */
-                                    start: string;
-                                    /** Format: date-time */
-                                    end: string;
-                                };
-                                pendingChange: {
-                                    product: {
-                                        key: string;
-                                        name: string;
-                                        /** @enum {string} */
-                                        kind: "plan" | "add_on" | "service";
-                                    };
-                                    revision: number;
-                                    price: {
-                                        /** @example prc_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                        id: string;
-                                        /** @description Market key; null for the default price. */
-                                        market: string | null;
-                                        /** @enum {string} */
-                                        type: "recurring" | "one_time";
-                                        amount: number;
-                                        currency: string;
-                                        interval: ("month" | "year") | null;
-                                        intervalCount: number;
-                                        trialDays: number | null;
-                                        active: boolean;
-                                        /** @description Your own key-value pairs, as you set them. */
-                                        metadata: {
-                                            [key: string]: string;
-                                        };
-                                        /** Format: date-time */
-                                        createdAt: string;
-                                    };
-                                    quantity: number;
-                                    /** Format: date-time */
-                                    effectiveAt: string;
-                                } | null;
-                                canceledAt: string | null;
-                                endsAt: string | null;
-                                /** @description End of the free trial it started with (its first period); null: none. */
-                                trialEndsAt: string | null;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["commerce.listSubscriptions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7538,7 +1227,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/purchases": {
+    "/v1/organizations/{organizationId}/purchases": {
         parameters: {
             query?: never;
             header?: never;
@@ -7546,105 +1235,7 @@ export interface paths {
             cookie?: never;
         };
         /** One-time purchases of the organization (billing.manage) */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example pur_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                organizationId: string;
-                                product: {
-                                    key: string;
-                                    name: string;
-                                    /** @enum {string} */
-                                    kind: "plan" | "add_on" | "service";
-                                };
-                                revision: number;
-                                price: {
-                                    /** @example prc_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                    id: string;
-                                    /** @description Market key; null for the default price. */
-                                    market: string | null;
-                                    /** @enum {string} */
-                                    type: "recurring" | "one_time";
-                                    amount: number;
-                                    currency: string;
-                                    interval: ("month" | "year") | null;
-                                    intervalCount: number;
-                                    trialDays: number | null;
-                                    active: boolean;
-                                    /** @description Your own key-value pairs, as you set them. */
-                                    metadata: {
-                                        [key: string]: string;
-                                    };
-                                    /** Format: date-time */
-                                    createdAt: string;
-                                };
-                                quantity: number;
-                                /** @enum {string} */
-                                status: "completed" | "refunded";
-                                /**
-                                 * @description BILLING: paid through the payment provider, whose refund ends it; AUTONOMOUS: granted by the console or the API, refunded with the admin API.
-                                 * @enum {string}
-                                 */
-                                management: "AUTONOMOUS" | "BILLING";
-                                /** Format: date-time */
-                                purchasedAt: string;
-                                refundedAt: string | null;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["commerce.listPurchases"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7653,7 +1244,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/allocations": {
+    "/v1/organizations/{organizationId}/allocations": {
         parameters: {
             query?: never;
             header?: never;
@@ -7664,76 +1255,7 @@ export interface paths {
          * Allocations in force (billing.manage)
          * @description Credits and included meter quantities granted for the current periods.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Allocations in force now. */
-                            items: {
-                                id: string;
-                                unit: string;
-                                amount: number;
-                                /** @enum {string} */
-                                reason: "start" | "renewal" | "transition" | "purchase";
-                                /** Format: date-time */
-                                periodStart: string;
-                                periodEnd: string | null;
-                                expiresAt: string | null;
-                                subscriptionId: string | null;
-                                purchaseId: string | null;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["commerce.listAllocations"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7755,195 +1277,14 @@ export interface paths {
          * Report consumption for an organization
          * @description The source is the one the API key is linked to (`USAGE_SOURCE_FORBIDDEN` otherwise). Rated with the pricing version in force and always recorded (the consumption already happened): credits are taken from the grants expiring first, the rest becomes debt. Same (source, id) and content: 200 with the recorded result; different content: `USAGE_EVENT_CONFLICT`.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @deprecated
-                         * @description Deprecated: the source is the one the API key is linked to. When sent, it must be that source.
-                         * @example product-backend
-                         */
-                        source?: string;
-                        /**
-                         * @description Idempotency key chosen by the source, unique across the whole source (every organization).
-                         * @example task_123:llm
-                         */
-                        id: string;
-                        /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                        organizationId: string;
-                        /** @description For reporting. */
-                        projectId?: string | null;
-                        /** Format: date-time */
-                        occurredAt: string;
-                        items: {
-                            /** @example llm.output_tokens */
-                            meter: string;
-                            /**
-                             * @description 6 decimals at most.
-                             * @example 5420
-                             */
-                            quantity: number;
-                            /**
-                             * @description Free key/value pairs (provider, model…), meaningless to Pilo.
-                             * @default {}
-                             * @example {
-                             *       "provider": "p1",
-                             *       "model": "m1"
-                             *     }
-                             */
-                            dimensions?: {
-                                [key: string]: string;
-                            };
-                        }[];
-                        /**
-                         * @description A pending reservation of the same organization and source: the event cost counts against it. A settled, released or expired one: `RESERVATION_CLOSED`.
-                         * @example crs_01jbz3k6w0q8m2v4t6y8a0c2e4
-                         */
-                        reservationId?: string | null;
-                        /** @description Informative, not interpreted (4 KB at most). Excluded from idempotency: a retry keeps the first metadata. */
-                        metadata?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            responses: {
-                /** @description Already recorded. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Pilo id of the recorded event. */
-                            id: string;
-                            source: string;
-                            /** @description The idempotency key sent by the source. */
-                            eventId: string;
-                            organizationId: string;
-                            pricingVersion: number | null;
-                            /** @description Credits consumed by the event. */
-                            credits: number;
-                            items: {
-                                meter: string;
-                                quantity: number;
-                                dimensions: {
-                                    [key: string]: string;
-                                };
-                                /** @description null when no rule applies. */
-                                rate: number | null;
-                                credits: number;
-                            }[];
-                            /** @description Credits available after the event (negative while in debt). */
-                            available: number;
-                        };
-                    };
-                };
-                /** @description Event recorded. */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description Pilo id of the recorded event. */
-                            id: string;
-                            source: string;
-                            /** @description The idempotency key sent by the source. */
-                            eventId: string;
-                            organizationId: string;
-                            pricingVersion: number | null;
-                            /** @description Credits consumed by the event. */
-                            credits: number;
-                            items: {
-                                meter: string;
-                                quantity: number;
-                                dimensions: {
-                                    [key: string]: string;
-                                };
-                                /** @description null when no rule applies. */
-                                rate: number | null;
-                                credits: number;
-                            }[];
-                            /** @description Credits available after the event (negative while in debt). */
-                            available: number;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["usage.reportEvent"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/credits": {
+    "/v1/organizations/{organizationId}/credits": {
         parameters: {
             query?: never;
             header?: never;
@@ -7954,98 +1295,7 @@ export interface paths {
          * The organization's credits (every member)
          * @description Available, debt, allowance and use of the current period, included meter quantities.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example Acme Token */
-                            unitName: string;
-                            /** @description Remaining credits of grants not expired, minus debt. */
-                            available: number;
-                            /** @description Credits held by pending reservations. */
-                            reserved: number;
-                            /** @description The next grants to expire with credits left; null when none expires. */
-                            nextExpiry: {
-                                /** Format: date-time */
-                                at: string;
-                                /** @description Credits left in the grants expiring then. */
-                                amount: number;
-                            } | null;
-                            /** @description Consumption not covered by credits, repaid by the next grant. */
-                            debt: number;
-                            /** @description Period of the current recurring credit allocations. */
-                            period: {
-                                /** Format: date-time */
-                                start: string;
-                                /** Format: date-time */
-                                end: string;
-                            } | null;
-                            /** @description Recurring credits allocated for the period. */
-                            allowance: number;
-                            /** @description Credits consumed during the period. */
-                            used: number;
-                            included: {
-                                meter: string;
-                                amount: number;
-                                used: number;
-                                remaining: number;
-                                /** Format: date-time */
-                                periodStart: string;
-                                /** Format: date-time */
-                                periodEnd: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["usage.getCredits"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8054,7 +1304,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/usage": {
+    "/v1/organizations/{organizationId}/usage": {
         parameters: {
             query?: never;
             header?: never;
@@ -8062,84 +1312,7 @@ export interface paths {
             cookie?: never;
         };
         /** Consumption aggregated by day (UTC), meter or project (billing.manage) */
-        get: {
-            parameters: {
-                query: {
-                    from: string;
-                    groupBy?: "day" | "meter" | "project";
-                    to: string;
-                };
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @enum {string} */
-                            groupBy: "day" | "meter" | "project";
-                            items: {
-                                /** @description Day (UTC), meter key or project id (empty without project). */
-                                key: string;
-                                quantity: number;
-                                credits: number;
-                                lines: number;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["usage.getUsage"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8148,7 +1321,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/credit-reservations": {
+    "/v1/organizations/{organizationId}/credit-reservations": {
         parameters: {
             query?: never;
             header?: never;
@@ -8161,170 +1334,14 @@ export interface paths {
          * Reserve credits before an operation
          * @description Atomic: concurrent calls never reserve the same credits. A reservation holds part of the reservable capacity (available credits minus pending reservations, plus the debt limit under `ALLOW_DEBT`); it writes nothing to the ledger. Same idempotency key and content: 200 with the reservation; different content: `RESERVATION_CONFLICT`.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Credits to engage, 6 decimals at most. Pilo does not estimate it.
-                         * @example 500
-                         */
-                        amount: number;
-                        /**
-                         * @description Unique across the source: a retry with the same content returns the same reservation.
-                         * @example op_123
-                         */
-                        idempotencyKey: string;
-                        /** @description Free reference of the operation, not interpreted. */
-                        reference?: string | null;
-                        /** @description Defaults to the instance default; at most the instance maximum ahead. */
-                        expiresAt?: string | null;
-                    };
-                };
-            };
-            responses: {
-                /** @description Already reserved. */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example crs_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organizationId: string;
-                            source: string;
-                            idempotencyKey: string;
-                            reference: string | null;
-                            /** @enum {string} */
-                            status: "PENDING" | "SETTLED" | "RELEASED" | "EXPIRED";
-                            /** @description Credits reserved. */
-                            amount: number;
-                            /** @description Cost of the usage events attributed to the reservation. */
-                            consumed: number;
-                            /** @description What the reservation still holds of the reservable capacity. */
-                            held: number;
-                            /** Format: date-time */
-                            expiresAt: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            closedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Reserved. */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example crs_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organizationId: string;
-                            source: string;
-                            idempotencyKey: string;
-                            reference: string | null;
-                            /** @enum {string} */
-                            status: "PENDING" | "SETTLED" | "RELEASED" | "EXPIRED";
-                            /** @description Credits reserved. */
-                            amount: number;
-                            /** @description Cost of the usage events attributed to the reservation. */
-                            consumed: number;
-                            /** @description What the reservation still holds of the reservable capacity. */
-                            held: number;
-                            /** Format: date-time */
-                            expiresAt: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            closedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Not enough credits (`INSUFFICIENT_CREDITS`); `details.available` gives what can still be reserved. */
-                402: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["usage.reserveCredits"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/credit-reservations/{reservationId}": {
+    "/v1/organizations/{organizationId}/credit-reservations/{reservationId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -8332,79 +1349,7 @@ export interface paths {
             cookie?: never;
         };
         /** A reservation of this source */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                    reservationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example crs_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organizationId: string;
-                            source: string;
-                            idempotencyKey: string;
-                            reference: string | null;
-                            /** @enum {string} */
-                            status: "PENDING" | "SETTLED" | "RELEASED" | "EXPIRED";
-                            /** @description Credits reserved. */
-                            amount: number;
-                            /** @description Cost of the usage events attributed to the reservation. */
-                            consumed: number;
-                            /** @description What the reservation still holds of the reservable capacity. */
-                            held: number;
-                            /** Format: date-time */
-                            expiresAt: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            closedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["usage.getReservation"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8413,7 +1358,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/credit-reservations/{reservationId}/settle": {
+    "/v1/organizations/{organizationId}/credit-reservations/{reservationId}/settle": {
         parameters: {
             query?: never;
             header?: never;
@@ -8426,95 +1371,14 @@ export interface paths {
          * Settle a reservation: the operation is over
          * @description Final: the usage events attributed to the reservation are its real consumption (any overspending already became debt), the rest is freed, and no new event may name it. Idempotent. A released or expired reservation: `RESERVATION_CLOSED`.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                    reservationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example crs_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organizationId: string;
-                            source: string;
-                            idempotencyKey: string;
-                            reference: string | null;
-                            /** @enum {string} */
-                            status: "PENDING" | "SETTLED" | "RELEASED" | "EXPIRED";
-                            /** @description Credits reserved. */
-                            amount: number;
-                            /** @description Cost of the usage events attributed to the reservation. */
-                            consumed: number;
-                            /** @description What the reservation still holds of the reservable capacity. */
-                            held: number;
-                            /** Format: date-time */
-                            expiresAt: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            closedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["usage.settleReservation"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/credit-reservations/{reservationId}/release": {
+    "/v1/organizations/{organizationId}/credit-reservations/{reservationId}/release": {
         parameters: {
             query?: never;
             header?: never;
@@ -8527,95 +1391,14 @@ export interface paths {
          * Release a reservation: the operation is canceled
          * @description The rest is freed; usage events already attributed stay recorded. Idempotent. A settled or expired reservation: `RESERVATION_CLOSED`.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                    reservationId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example crs_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organizationId: string;
-                            source: string;
-                            idempotencyKey: string;
-                            reference: string | null;
-                            /** @enum {string} */
-                            status: "PENDING" | "SETTLED" | "RELEASED" | "EXPIRED";
-                            /** @description Credits reserved. */
-                            amount: number;
-                            /** @description Cost of the usage events attributed to the reservation. */
-                            consumed: number;
-                            /** @description What the reservation still holds of the reservable capacity. */
-                            held: number;
-                            /** Format: date-time */
-                            expiresAt: string;
-                            /** Format: date-time */
-                            createdAt: string;
-                            closedAt: string | null;
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["usage.releaseReservation"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/checkouts": {
+    "/v1/organizations/{organizationId}/checkouts": {
         parameters: {
             query?: never;
             header?: never;
@@ -8628,156 +1411,14 @@ export interface paths {
          * Start paying for a one-time price at the instance's provider
          * @description Send only the catalog price, or a checkout link's token, and the promotion code the buyer typed if any: Pilo resolves what is sold, validates the code and freezes both. Redirect the person to `url`; the provider sends them back to the link's or the instance's return URLs.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @description A catalog price: Pilo resolves the product, its revision, the provider price and the amount. Or checkoutLink. */
-                        priceId?: string;
-                        /**
-                         * @description A checkout link's token, in place of priceId: its price, its quantity, its promotion code and its return addresses apply. 404 CHECKOUT_LINK_NOT_FOUND; 422 CHECKOUT_LINK_UNUSABLE with details.reason ARCHIVED or EXPIRED.
-                         * @example q3Xh9vT2bKp8LmN4rS6wYz1A
-                         */
-                        checkoutLink?: string;
-                        /** @description Replaces a link's quantity; 1 when left out without a link. */
-                        quantity?: number;
-                        /** @description A code the buyer typed, compared without case; it replaces a link's code. Refused with 422 PROMOTION_CODE_INVALID and the reason in details.reason. */
-                        promotionCode?: string;
-                    };
-                };
-            };
-            responses: {
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example chk_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organizationId: string;
-                            /**
-                             * @description payment: a one-time price (a purchase); subscription: a recurring one.
-                             * @enum {string}
-                             */
-                            mode: "payment" | "subscription";
-                            /**
-                             * @description PAID only once the provider confirmed the payment; the return page grants nothing.
-                             * @enum {string}
-                             */
-                            status: "PENDING" | "PAID" | "FAILED" | "EXPIRED";
-                            /** @description The provider's payment page. */
-                            url: string | null;
-                            productName: string;
-                            catalogPriceId: string;
-                            quantity: number;
-                            /** @description How often the subscription is billed; null for a one-time payment. */
-                            interval: ("month" | "year") | null;
-                            /** @description Every this many months or years (3 + month: quarterly); null for a one-time payment. */
-                            intervalCount: number | null;
-                            /** @description Minor units, for the whole quantity, after the discount: what is charged. */
-                            amount: number;
-                            currency: string;
-                            /** @description The promotion code applied, as the admin wrote it; null without one. */
-                            promotionCode: string | null;
-                            /** @description Minor units the discount took off this payment; 0 without one. */
-                            discountAmount: number;
-                            /** @description Days of free trial the subscription starts with; null: none. Nothing is charged at the checkout then (amount 0): the card pays the first period when the trial ends. */
-                            trialDays: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description A provider of the instance failed (for example the SMTP server). */
-                502: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["billing.createCheckout"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/checkouts/{checkoutId}": {
+    "/v1/organizations/{organizationId}/checkouts/{checkoutId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -8788,98 +1429,7 @@ export interface paths {
          * A checkout, for the return page to wait for PAID
          * @description Reading a checkout never grants anything.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    checkoutId: string;
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example chk_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            organizationId: string;
-                            /**
-                             * @description payment: a one-time price (a purchase); subscription: a recurring one.
-                             * @enum {string}
-                             */
-                            mode: "payment" | "subscription";
-                            /**
-                             * @description PAID only once the provider confirmed the payment; the return page grants nothing.
-                             * @enum {string}
-                             */
-                            status: "PENDING" | "PAID" | "FAILED" | "EXPIRED";
-                            /** @description The provider's payment page. */
-                            url: string | null;
-                            productName: string;
-                            catalogPriceId: string;
-                            quantity: number;
-                            /** @description How often the subscription is billed; null for a one-time payment. */
-                            interval: ("month" | "year") | null;
-                            /** @description Every this many months or years (3 + month: quarterly); null for a one-time payment. */
-                            intervalCount: number | null;
-                            /** @description Minor units, for the whole quantity, after the discount: what is charged. */
-                            amount: number;
-                            currency: string;
-                            /** @description The promotion code applied, as the admin wrote it; null without one. */
-                            promotionCode: string | null;
-                            /** @description Minor units the discount took off this payment; 0 without one. */
-                            discountAmount: number;
-                            /** @description Days of free trial the subscription starts with; null: none. Nothing is charged at the checkout then (amount 0): the card pays the first period when the trial ends. */
-                            trialDays: number | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            /** Format: date-time */
-                            updatedAt: string;
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["billing.getCheckout"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8888,7 +1438,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/billing/subscriptions": {
+    "/v1/organizations/{organizationId}/billing/subscriptions": {
         parameters: {
             query?: never;
             header?: never;
@@ -8896,108 +1446,7 @@ export interface paths {
             cookie?: never;
         };
         /** Paid subscriptions of the organization */
-        get: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            items: {
-                                /** @example bsb_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                                id: string;
-                                /** @description The catalog price billed now. */
-                                priceId: string | null;
-                                quantity: number | null;
-                                /** @description A change asked to the provider, until the provider applies it. */
-                                pendingChange: {
-                                    priceId: string;
-                                    quantity: number;
-                                    /** @enum {string} */
-                                    effective: "IMMEDIATE" | "NEXT_PERIOD";
-                                    /** Format: date-time */
-                                    requestedAt: string;
-                                } | null;
-                                /**
-                                 * @description TRIALING: in its free trial, rights granted, until the first period is paid. PAST_DUE: a renewal (or the first payment after a trial) failed, the provider retries and rights stay during grace.
-                                 * @enum {string}
-                                 */
-                                status: "TRIALING" | "ACTIVE" | "PAST_DUE" | "ENDED";
-                                /** Format: date-time */
-                                currentPeriodStart: string;
-                                /**
-                                 * Format: date-time
-                                 * @description End of the last period paid.
-                                 */
-                                currentPeriodEnd: string;
-                                cancelAtPeriodEnd: boolean;
-                                endReason: ("USER_CANCELLED" | "PAYMENT_FAILURE" | "PROVIDER_CANCELLED") | null;
-                                endedAt: string | null;
-                                /** @description End of the free trial it started with; null: none. */
-                                trialEndsAt: string | null;
-                                /** @description The discount the subscription started with, kept through plan changes until it ends. */
-                                discount: {
-                                    discountId: string;
-                                    percentOff: number | null;
-                                    amountOff: number | null;
-                                    currency: string | null;
-                                    /** @description Periods starting from this date are billed in full; null: FOREVER. */
-                                    endsAt: string | null;
-                                    /** @description Whether it applies to the current period. */
-                                    active: boolean;
-                                } | null;
-                                /** Format: date-time */
-                                createdAt: string;
-                            }[];
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["billing.listSubscriptions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9006,7 +1455,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/billing/subscriptions/{subscriptionId}/change": {
+    "/v1/organizations/{organizationId}/billing/subscriptions/{subscriptionId}/change": {
         parameters: {
             query?: never;
             header?: never;
@@ -9019,155 +1468,14 @@ export interface paths {
          * Change the product, price or quantity of a paid subscription
          * @description Asked to the provider first: now (prorated, applied once that invoice is paid) or at the renewal. Rights change only once the provider bills the new plan. Accepted, not yet effective; see pendingChange.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                    subscriptionId: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @description A recurring catalog price of the same product, or of a product of the same SINGLE group. */
-                        priceId: string;
-                        /** @description Unchanged when left out. */
-                        quantity?: number;
-                        /**
-                         * @description IMMEDIATE: prorated and invoiced now, applied once that invoice is paid. NEXT_PERIOD: at the renewal. Defaults to the catalog policy (upgradeTiming / downgradeTiming).
-                         * @enum {string}
-                         */
-                        effective?: "IMMEDIATE" | "NEXT_PERIOD";
-                    };
-                };
-            };
-            responses: {
-                202: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example bsb_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @description The catalog price billed now. */
-                            priceId: string | null;
-                            quantity: number | null;
-                            /** @description A change asked to the provider, until the provider applies it. */
-                            pendingChange: {
-                                priceId: string;
-                                quantity: number;
-                                /** @enum {string} */
-                                effective: "IMMEDIATE" | "NEXT_PERIOD";
-                                /** Format: date-time */
-                                requestedAt: string;
-                            } | null;
-                            /**
-                             * @description TRIALING: in its free trial, rights granted, until the first period is paid. PAST_DUE: a renewal (or the first payment after a trial) failed, the provider retries and rights stay during grace.
-                             * @enum {string}
-                             */
-                            status: "TRIALING" | "ACTIVE" | "PAST_DUE" | "ENDED";
-                            /** Format: date-time */
-                            currentPeriodStart: string;
-                            /**
-                             * Format: date-time
-                             * @description End of the last period paid.
-                             */
-                            currentPeriodEnd: string;
-                            cancelAtPeriodEnd: boolean;
-                            endReason: ("USER_CANCELLED" | "PAYMENT_FAILURE" | "PROVIDER_CANCELLED") | null;
-                            endedAt: string | null;
-                            /** @description End of the free trial it started with; null: none. */
-                            trialEndsAt: string | null;
-                            /** @description The discount the subscription started with, kept through plan changes until it ends. */
-                            discount: {
-                                discountId: string;
-                                percentOff: number | null;
-                                amountOff: number | null;
-                                currency: string | null;
-                                /** @description Periods starting from this date are billed in full; null: FOREVER. */
-                                endsAt: string | null;
-                                /** @description Whether it applies to the current period. */
-                                active: boolean;
-                            } | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description A provider of the instance failed (for example the SMTP server). */
-                502: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["billing.changeSubscription"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/billing/subscriptions/{subscriptionId}/cancel": {
+    "/v1/organizations/{organizationId}/billing/subscriptions/{subscriptionId}/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -9180,139 +1488,14 @@ export interface paths {
          * Cancel a paid subscription at the provider
          * @description Asked to the provider first; rights change only once the provider confirms the end (at the end of the paid period by default). Accepted, not yet effective.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                    subscriptionId: string;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @description true: rights stay until the end of the paid period; false: ends as soon as the provider confirms. Defaults to the instance cancellation timing. */
-                        atPeriodEnd?: boolean;
-                    };
-                };
-            };
-            responses: {
-                202: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example bsb_01jbz3k6w0q8m2v4t6y8a0c2e4 */
-                            id: string;
-                            /** @description The catalog price billed now. */
-                            priceId: string | null;
-                            quantity: number | null;
-                            /** @description A change asked to the provider, until the provider applies it. */
-                            pendingChange: {
-                                priceId: string;
-                                quantity: number;
-                                /** @enum {string} */
-                                effective: "IMMEDIATE" | "NEXT_PERIOD";
-                                /** Format: date-time */
-                                requestedAt: string;
-                            } | null;
-                            /**
-                             * @description TRIALING: in its free trial, rights granted, until the first period is paid. PAST_DUE: a renewal (or the first payment after a trial) failed, the provider retries and rights stay during grace.
-                             * @enum {string}
-                             */
-                            status: "TRIALING" | "ACTIVE" | "PAST_DUE" | "ENDED";
-                            /** Format: date-time */
-                            currentPeriodStart: string;
-                            /**
-                             * Format: date-time
-                             * @description End of the last period paid.
-                             */
-                            currentPeriodEnd: string;
-                            cancelAtPeriodEnd: boolean;
-                            endReason: ("USER_CANCELLED" | "PAYMENT_FAILURE" | "PROVIDER_CANCELLED") | null;
-                            endedAt: string | null;
-                            /** @description End of the free trial it started with; null: none. */
-                            trialEndsAt: string | null;
-                            /** @description The discount the subscription started with, kept through plan changes until it ends. */
-                            discount: {
-                                discountId: string;
-                                percentOff: number | null;
-                                amountOff: number | null;
-                                currency: string | null;
-                                /** @description Periods starting from this date are billed in full; null: FOREVER. */
-                                endsAt: string | null;
-                                /** @description Whether it applies to the current period. */
-                                active: boolean;
-                            } | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                        };
-                    };
-                };
-                /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description A provider of the instance failed (for example the SMTP server). */
-                502: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["billing.cancelSubscription"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/organizations/{id}/billing/portal": {
+    "/v1/organizations/{organizationId}/billing/portal": {
         parameters: {
             query?: never;
             header?: never;
@@ -9325,91 +1508,7 @@ export interface paths {
          * Open the provider's customer portal
          * @description Returns a short-lived URL. What the customer does there reaches Pilo as provider events; coming back changes nothing by itself.
          */
-        post: {
-            parameters: {
-                query?: never;
-                header: {
-                    /** @description Session token of the signed-in person the caller acts for. */
-                    "x-session-token": string;
-                };
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @description A short-lived session of the provider's customer portal: payment methods, invoices, billing details, cancellation. Plan changes go through Pilo. */
-                            url: string;
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /**
-                 * @description Error.
-                 *
-                 *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
-                 */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Business or resource conflict. */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Value not allowed by the instance configuration. */
-                422: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description A provider of the instance failed (for example the SMTP server). */
-                502: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        post: operations["billing.openPortal"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9427,98 +1526,7 @@ export interface paths {
          * What a checkout link sells, and whether a checkout may start from it
          * @description The offer, its price and market, the promotion code applied in advance with the amounts it gives, and `usable` with its `reason`. The token is not a secret; reading grants nothing.
          */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    token: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example q3Xh9vT2bKp8LmN4rS6wYz1A */
-                            token: string;
-                            /** @description Whether a checkout may start from it now. */
-                            usable: boolean;
-                            /** @description Why it may not: ARCHIVED, EXPIRED, NOT_SELLABLE (the product or the price is inactive or gone) or PROMOTION_CODE_INVALID (see promotionCodeReason). */
-                            reason: ("ARCHIVED" | "EXPIRED" | "NOT_SELLABLE" | "PROMOTION_CODE_INVALID") | null;
-                            promotionCodeReason: ("NOT_FOUND" | "ARCHIVED" | "EXPIRED" | "LIMIT_REACHED" | "PRODUCT_NOT_ELIGIBLE" | "CURRENCY_MISMATCH" | "ZERO_AMOUNT" | "TRIAL_CONFLICT") | null;
-                            product: {
-                                id: string;
-                                /** @description Read GET /v1/catalog/products/{key} for its translated description. */
-                                key: string;
-                            } | null;
-                            price: {
-                                id: string;
-                                /** @enum {string} */
-                                type: "recurring" | "one_time";
-                                /** @description Minor units, for one unit. */
-                                amount: number;
-                                currency: string;
-                                interval: ("month" | "year") | null;
-                                intervalCount: number;
-                                /** @description Days of free trial; null: none. An organization that already had this product starts paid. */
-                                trialDays: number | null;
-                                /** @description Its market key; null: the default price. */
-                                market: string | null;
-                            } | null;
-                            quantity: number;
-                            /** @description Applied in advance. */
-                            promotionCode: string | null;
-                            discount: {
-                                percentOff: number | null;
-                                amountOff: number | null;
-                                currency: string | null;
-                                /** @enum {string} */
-                                duration: "ONCE" | "REPEATING" | "FOREVER";
-                                durationMonths: number | null;
-                            } | null;
-                            /** @description Minor units, for the quantity. */
-                            subtotal: number | null;
-                            /** @description Off the first payment; 0 when the code is refused. */
-                            discountAmount: number;
-                            /** @description What the first payment would charge. */
-                            total: number | null;
-                        };
-                    };
-                };
-                /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires. */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Resource not found. */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
+        get: operations["billing.getCheckoutLink"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9531,6 +1539,189 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccessRequest: {
+            /** @example acr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            organizationId: string;
+            requester: components["schemas"]["Requester"];
+            message: string | null;
+            /** @enum {string} */
+            status: "pending" | "accepted" | "refused" | "cancelled";
+            /** @description Role given when accepted. */
+            roleId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            decidedAt: string | null;
+        };
+        Account: {
+            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            email: string;
+            emailVerified: boolean;
+            /** @description The address a pending email change asks for, until its code is verified or the change is cancelled; null otherwise. The account signs in with `email` meanwhile. */
+            pendingEmail: string | null;
+            firstName: string;
+            avatarUrl: string | null;
+            locale: string;
+            /** @enum {string} */
+            access: "GRANTED" | "WAITLIST";
+            /** Format: date-time */
+            createdAt: string;
+        };
+        Allocation: {
+            id: string;
+            unit: string;
+            amount: number;
+            /** @enum {string} */
+            reason: "start" | "renewal" | "transition" | "purchase";
+            /** Format: date-time */
+            periodStart: string;
+            periodEnd: string | null;
+            expiresAt: string | null;
+            subscriptionId: string | null;
+            purchaseId: string | null;
+        };
+        Authenticated: {
+            session: components["schemas"]["SessionToken"];
+            account: components["schemas"]["Account"];
+        };
+        BillingSubscription: {
+            /** @example bsb_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            /** @description The catalog price billed now. */
+            priceId: string | null;
+            quantity: number | null;
+            /** @description A change asked to the provider, until the provider applies it. */
+            pendingChange: {
+                priceId: string;
+                quantity: number;
+                /** @enum {string} */
+                effective: "IMMEDIATE" | "NEXT_PERIOD";
+                /** Format: date-time */
+                requestedAt: string;
+            } | null;
+            /**
+             * @description TRIALING: in its free trial, rights granted, until the first period is paid. PAST_DUE: a renewal (or the first payment after a trial) failed, the provider retries and rights stay during grace.
+             * @enum {string}
+             */
+            status: "TRIALING" | "ACTIVE" | "PAST_DUE" | "ENDED";
+            /** Format: date-time */
+            currentPeriodStart: string;
+            /**
+             * Format: date-time
+             * @description End of the last period paid.
+             */
+            currentPeriodEnd: string;
+            cancelAtPeriodEnd: boolean;
+            endReason: ("USER_CANCELLED" | "PAYMENT_FAILURE" | "PROVIDER_CANCELLED") | null;
+            endedAt: string | null;
+            /** @description End of the free trial it started with; null: none. */
+            trialEndsAt: string | null;
+            /** @description The discount the subscription started with, kept through plan changes until it ends. */
+            discount: {
+                discountId: string;
+                percentOff: number | null;
+                amountOff: number | null;
+                currency: string | null;
+                /** @description Periods starting from this date are billed in full; null: FOREVER. */
+                endsAt: string | null;
+                /** @description Whether it applies to the current period. */
+                active: boolean;
+            } | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        Checkout: {
+            /** @example chk_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            organizationId: string;
+            /**
+             * @description payment: a one-time price (a purchase); subscription: a recurring one.
+             * @enum {string}
+             */
+            mode: "payment" | "subscription";
+            /**
+             * @description PAID only once the provider confirmed the payment; the return page grants nothing.
+             * @enum {string}
+             */
+            status: "PENDING" | "PAID" | "FAILED" | "EXPIRED";
+            /** @description The provider's payment page. */
+            url: string | null;
+            productName: string;
+            catalogPriceId: string;
+            quantity: number;
+            /** @description How often the subscription is billed; null for a one-time payment. */
+            interval: ("month" | "year") | null;
+            /** @description Every this many months or years (3 + month: quarterly); null for a one-time payment. */
+            intervalCount: number | null;
+            /** @description Minor units, for the whole quantity, after the discount: what is charged. */
+            amount: number;
+            currency: string;
+            /** @description The promotion code applied, as the admin wrote it; null without one. */
+            promotionCode: string | null;
+            /** @description Minor units the discount took off this payment; 0 without one. */
+            discountAmount: number;
+            /** @description Days of free trial the subscription starts with; null: none. Nothing is charged at the checkout then (amount 0): the card pays the first period when the trial ends. */
+            trialDays: number | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CodeSent: {
+            email: string;
+            /**
+             * @description Seconds before another code can be requested.
+             * @example 60
+             */
+            retryAfter: number;
+        };
+        CreditReservation: {
+            /** @example crs_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            organizationId: string;
+            source: string;
+            idempotencyKey: string;
+            reference: string | null;
+            /** @enum {string} */
+            status: "PENDING" | "SETTLED" | "RELEASED" | "EXPIRED";
+            /** @description Credits reserved. */
+            amount: number;
+            /** @description Cost of the usage events attributed to the reservation. */
+            consumed: number;
+            /** @description What the reservation still holds of the reservable capacity. */
+            held: number;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            closedAt: string | null;
+        };
+        EarlyAccessRequest: {
+            /** @example ear_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            email: string;
+            profile: string | null;
+            locale: string;
+            /**
+             * @description Personal referral code.
+             * @example k3m9x2pq
+             */
+            referralCode: string;
+            /**
+             * @description Personal referral link built from the instance's template; null until configured.
+             * @example https://example.com/r/k3m9x2pq
+             */
+            referralUrl: string | null;
+            referredByCode: string | null;
+            idea: string | null;
+            blocker: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         /**
          * @example {
          *       "code": "INVALID_REQUEST",
@@ -9548,6 +1739,332 @@ export interface components {
             /** @description Optional machine-readable context: `remainingAttempts`, `retryAfter` (seconds), `fields` (invalid inputs), `reason` (the SMTP error code of a failed email). */
             details?: Record<string, never>;
         };
+        Invitation: {
+            /** @example inv_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            organization: components["schemas"]["NamedRef"];
+            email: string;
+            role: components["schemas"]["NamedRef"];
+            /** @enum {string} */
+            status: "pending" | "accepted" | "declined" | "revoked" | "expired";
+            invitedBy: components["schemas"]["Inviter"];
+            /** Format: date-time */
+            expiresAt: string;
+            respondedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        Inviter: {
+            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            accountId: string;
+            firstName: string | null;
+        };
+        Member: {
+            /** @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            accountId: string;
+            email: string | null;
+            firstName: string | null;
+            avatarUrl: string | null;
+            role: components["schemas"]["NamedRef"];
+            /** Format: date-time */
+            joinedAt: string;
+        };
+        /** @description A resource pointed at: its id and its display name. */
+        NamedRef: {
+            id: string;
+            name: string;
+        };
+        OAuthProvider: {
+            provider: string;
+            /** @enum {string} */
+            type: "google" | "github" | "microsoft" | "apple" | "gitlab" | "linkedin" | "discord" | "slack" | "oidc";
+            displayName: string;
+        };
+        Organization: {
+            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            /** @enum {string} */
+            kind: "PERSONAL" | "TEAM";
+            /** @description null for a PERSONAL organization: the front shows its own label, never a made-up name. */
+            name: string | null;
+            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /**
+             * @description The signed-in person’s membership (to leave the organization).
+             * @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4
+             */
+            membershipId: string;
+            /** @description The signed-in person’s role. */
+            role: components["schemas"]["NamedRef"];
+            /**
+             * @description Effective permissions of the signed-in person in this organization.
+             * @example [
+             *       "projects.create",
+             *       "project.view",
+             *       "studio:apps.publish"
+             *     ]
+             */
+            permissions: string[];
+        };
+        OrganizationRef: {
+            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            /** @description null for a PERSONAL organization. */
+            name: string | null;
+        };
+        PageInfo: {
+            /** @description Pass as `cursor` for the next page; null on the last page. */
+            nextCursor: string | null;
+        };
+        Period: {
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+        };
+        Price: {
+            /** @example prc_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            /** @description Market key; null for the default price. */
+            market: string | null;
+            /** @enum {string} */
+            type: "recurring" | "one_time";
+            amount: number;
+            currency: string;
+            interval: ("month" | "year") | null;
+            intervalCount: number;
+            trialDays: number | null;
+            active: boolean;
+            /** @description Your own key-value pairs, as you set them. */
+            metadata: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            createdAt: string;
+        };
+        Product: {
+            /** @example PRO */
+            key: string;
+            /** @enum {string} */
+            kind: "plan" | "add_on" | "service";
+            group: components["schemas"]["ProductGroup"] | null;
+            revision: number;
+            /** @description Locale of the description returned; null without translation. */
+            locale: string | null;
+            name: string;
+            shortDescription: string | null;
+            description: string | null;
+            highlights: string[];
+            entitlements: components["schemas"]["ProductEntitlement"][];
+            allocations: components["schemas"]["ProductAllocation"][];
+            /** @description Your own key-value pairs, as you set them. */
+            metadata: {
+                [key: string]: string;
+            };
+            /** @description One per cadence, resolved for the market. */
+            prices: components["schemas"]["Price"][];
+        };
+        ProductAllocation: {
+            unit: string;
+            amount: number;
+            /** @enum {string} */
+            cadence: "once" | "week" | "month" | "year";
+            expiration: ("end_of_period" | "never" | "after") | null;
+            expirationDays: number | null;
+        };
+        ProductEntitlement: {
+            key: string;
+            /** @enum {string} */
+            type: "boolean" | "limit";
+            /** @enum {string} */
+            mode: "SET" | "INCREMENT";
+            value: boolean | number | "unlimited";
+        };
+        ProductGroup: {
+            key: string;
+            /** @enum {string} */
+            selection: "SINGLE" | "MULTIPLE";
+        };
+        ProductRef: {
+            key: string;
+            name: string;
+            /** @enum {string} */
+            kind: "plan" | "add_on" | "service";
+        };
+        Project: {
+            /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            organization: components["schemas"]["OrganizationRef"];
+            name: string;
+            /** @enum {string} */
+            visibility: "organization" | "restricted";
+            /** @example app_42 */
+            externalReference: string | null;
+            metadata: {
+                [key: string]: unknown;
+            };
+            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Pinned by the signed-in person. */
+            pinned: boolean;
+            /** @description The signed-in person’s project role, when they are a project member. */
+            role: components["schemas"]["NamedRef"] | null;
+            /**
+             * @description Effective permissions of the signed-in person on the project.
+             * @example [
+             *       "project.edit",
+             *       "project.view"
+             *     ]
+             */
+            permissions: string[];
+        };
+        ProjectAccessRequest: {
+            /** @example pacr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            /** @example prj_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            projectId: string;
+            requester: components["schemas"]["Requester"];
+            message: string | null;
+            /** @enum {string} */
+            status: "pending" | "accepted" | "refused" | "cancelled";
+            /** @description Project role given when accepted. */
+            roleId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            decidedAt: string | null;
+        };
+        ProjectInvitation: {
+            /** @example pinv_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            project: components["schemas"]["NamedRef"];
+            organization: components["schemas"]["OrganizationRef"];
+            email: string;
+            role: components["schemas"]["NamedRef"];
+            /** @enum {string} */
+            status: "pending" | "accepted" | "declined" | "revoked" | "expired";
+            invitedBy: components["schemas"]["Inviter"];
+            /** Format: date-time */
+            expiresAt: string;
+            respondedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ProjectMember: {
+            /** @example pmb_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            accountId: string;
+            email: string | null;
+            firstName: string | null;
+            avatarUrl: string | null;
+            role: components["schemas"]["NamedRef"];
+            /** @description false for guests from outside the organization. */
+            organizationMember: boolean;
+            /** Format: date-time */
+            addedAt: string;
+        };
+        Purchase: {
+            /** @example pur_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            organizationId: string;
+            product: components["schemas"]["ProductRef"];
+            revision: number;
+            price: components["schemas"]["Price"];
+            quantity: number;
+            /** @enum {string} */
+            status: "completed" | "refunded";
+            /**
+             * @description BILLING: paid through the payment provider, whose refund ends it; AUTONOMOUS: granted by an admin, who refunds it from the console.
+             * @enum {string}
+             */
+            management: "AUTONOMOUS" | "BILLING";
+            /** Format: date-time */
+            purchasedAt: string;
+            refundedAt: string | null;
+        };
+        Requester: {
+            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            accountId: string;
+            email: string | null;
+            firstName: string | null;
+            avatarUrl: string | null;
+        };
+        Role: {
+            /** @example rol_builtin_member */
+            id: string;
+            /** @description Set for built-in roles. */
+            key: ("owner" | "admin" | "member" | "editor" | "viewer") | null;
+            name: string;
+            /** @enum {string} */
+            scope: "organization" | "project";
+            /**
+             * @example [
+             *       "projects.create",
+             *       "project.view",
+             *       "studio:apps.publish"
+             *     ]
+             */
+            permissions: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        Session: {
+            /** @example ses_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        SessionToken: {
+            /** @description Session token: send it back in `X-Session-Token`. Never logged by Pilo. */
+            token: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        Subscription: {
+            /** @example sub_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            organizationId: string;
+            product: components["schemas"]["ProductRef"];
+            revision: number;
+            price: components["schemas"]["Price"];
+            quantity: number;
+            /** @enum {string} */
+            status: "active" | "canceled" | "ended";
+            /**
+             * @description AUTONOMOUS: renews by itself (admin, free); BILLING: a paid subscription, advanced and ended by billing only.
+             * @enum {string}
+             */
+            management: "AUTONOMOUS" | "BILLING";
+            /** Format: date-time */
+            startedAt: string;
+            currentPeriod: components["schemas"]["Period"];
+            pendingChange: components["schemas"]["SubscriptionPendingChange"] | null;
+            canceledAt: string | null;
+            endsAt: string | null;
+            /** @description End of the free trial it started with (its first period); null: none. */
+            trialEndsAt: string | null;
+        };
+        SubscriptionPendingChange: {
+            product: components["schemas"]["ProductRef"];
+            revision: number;
+            price: components["schemas"]["Price"];
+            quantity: number;
+            /** Format: date-time */
+            effectiveAt: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -9556,4 +2073,9665 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+    "auth.checkEmail": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @example ada@example.com
+                     */
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        exists: boolean;
+                        emailVerified: boolean;
+                        /**
+                         * @description `password` and/or OAuth provider ids.
+                         * @example [
+                         *       "password"
+                         *     ]
+                         */
+                        methods: string[];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "auth.signUp": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @example ada@example.com
+                     */
+                    email: string;
+                    password: string;
+                    /** @example Ada */
+                    firstName: string;
+                    /** @example fr */
+                    locale: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Code sent. */
+            202: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCOUNT_ALREADY_EXISTS";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "auth.resendSignUpCode": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @example ada@example.com
+                     */
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "auth.verifySignUp": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @example ada@example.com
+                     */
+                    email: string;
+                    /** @example 482913 */
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Authenticated"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "CODE_EXPIRED" | "INVALID_CODE" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCOUNT_SUSPENDED" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED" | "TOO_MANY_ATTEMPTS";
+                    };
+                };
+            };
+        };
+    };
+    "auth.signIn": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @example ada@example.com
+                     */
+                    email: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Authenticated"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_CREDENTIALS" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCOUNT_SUSPENDED" | "EMAIL_NOT_VERIFIED" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED" | "TOO_MANY_ATTEMPTS";
+                    };
+                };
+            };
+        };
+    };
+    "auth.signOut": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session revoked. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+        };
+    };
+    "auth.requestPasswordReset": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @example ada@example.com
+                     */
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PASSWORD_RESET_NOT_CONFIGURED";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "auth.inspectPasswordReset": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Token taken from the reset link. */
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        email: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST" | "RESET_TOKEN_INVALID";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "auth.completePasswordReset": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Token taken from the reset link. */
+                    token: string;
+                    newPassword: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Authenticated"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST" | "RESET_TOKEN_INVALID";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "auth.listOAuthProviders": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["OAuthProvider"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+        };
+    };
+    "auth.startOAuth": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Locale of the account if it is created.
+                     * @example fr
+                     */
+                    locale?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Provider authorization URL: redirect the browser there. */
+                        url: string;
+                        /** @description Bind it to the browser (e.g. in a cookie), check it on the callback and send it back. */
+                        state: string;
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "OAUTH_PROVIDER_NOT_CONFIGURED";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "auth.completeOAuth": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    state: string;
+                    code?: string;
+                    /** @description The `error` the provider put on the callback (e.g. `access_denied`). */
+                    error?: string;
+                    /** @description Apple only: the `user` JSON posted on the first sign-in (carries the name). */
+                    user?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Authenticated"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST" | "OAUTH_STATE_INVALID";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCOUNT_SUSPENDED" | "INSUFFICIENT_SCOPE" | "OAUTH_DENIED";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "EMAIL_ALREADY_USED";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "OAUTH_EMAIL_REQUIRED" | "OAUTH_PROVIDER_NOT_CONFIGURED";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+            /** @description A provider of the instance failed (for example the SMTP server). */
+            502: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "OAUTH_FAILED";
+                    };
+                };
+            };
+        };
+    };
+    "auth.getSession": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        session: components["schemas"]["Session"];
+                        account: components["schemas"]["Account"];
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+        };
+    };
+    "account.get": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+        };
+    };
+    "account.update": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Ada */
+                    firstName?: string;
+                    /** @description https URL; null removes it. */
+                    avatarUrl?: string | null;
+                    /** @example fr */
+                    locale?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+        };
+    };
+    "account.changePassword": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The password the person signs in with today. */
+                    currentPassword: string;
+                    newPassword: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Password changed. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE" | "INVALID_CURRENT_PASSWORD";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PASSWORD_NOT_SET";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED" | "TOO_MANY_ATTEMPTS";
+                    };
+                };
+            };
+        };
+    };
+    "account.startEmailChange": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @description The new address.
+                     * @example ada@new.example.com
+                     */
+                    email: string;
+                    /** @description The password the person signs in with today. */
+                    currentPassword: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Code sent. */
+            202: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE" | "INVALID_CURRENT_PASSWORD";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "EMAIL_ALREADY_USED" | "PASSWORD_NOT_SET";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED" | "TOO_MANY_ATTEMPTS";
+                    };
+                };
+            };
+        };
+    };
+    "account.cancelEmailChange": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No change is pending. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+        };
+    };
+    "account.resendEmailChangeCode": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Code sent. */
+            202: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "EMAIL_ALREADY_USED" | "EMAIL_CHANGE_NOT_PENDING";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "account.verifyEmailChange": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example 482913 */
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "CODE_EXPIRED" | "INVALID_CODE" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "EMAIL_ALREADY_USED" | "EMAIL_CHANGE_NOT_PENDING";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED" | "TOO_MANY_ATTEMPTS";
+                    };
+                };
+            };
+        };
+    };
+    "account.delete": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The password the person signs in with today. */
+                    currentPassword: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Account deleted. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE" | "INVALID_CURRENT_PASSWORD";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCOUNT_HAS_ACTIVE_SUBSCRIPTIONS" | "ACCOUNT_OWNS_ORGANIZATIONS" | "PASSWORD_NOT_SET";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED" | "TOO_MANY_ATTEMPTS";
+                    };
+                };
+            };
+        };
+    };
+    "earlyAccess.request": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @example ada@example.com
+                     */
+                    email: string;
+                    /**
+                     * @description Code of the instance's profile whitelist.
+                     * @example FREELANCE
+                     */
+                    profile?: string;
+                    /**
+                     * @description Language of the landing page.
+                     * @example fr
+                     */
+                    locale: string;
+                    /**
+                     * @description Referral code of the link the visitor came from.
+                     * @example k3m9x2pq
+                     */
+                    referredByCode?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The address had already asked. */
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlyAccessRequest"];
+                };
+            };
+            /** @description Request created. */
+            201: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlyAccessRequest"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROFILE_NOT_ALLOWED";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "earlyAccess.describe": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                earlyAccessRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The idea told in the landing chat. */
+                    idea?: string;
+                    /** @description What blocks the person. */
+                    blocker?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Request updated. */
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarlyAccessRequest"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "EARLY_ACCESS_REQUEST_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "contact.send": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description IP address of the visitor the caller acts for (used for rate limiting). */
+                "x-client-ip": string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Optional; a blank name counts as absent.
+                     * @example Ada Lovelace
+                     */
+                    name?: string;
+                    /**
+                     * Format: email
+                     * @example ada@example.com
+                     */
+                    email: string;
+                    /**
+                     * @description Code of the instance's topic whitelist.
+                     * @example PARTNERSHIP
+                     */
+                    topic: string;
+                    message: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Message stored for the team. */
+            201: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example ctm_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+                        id: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "TOPIC_NOT_ALLOWED";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.list": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Organization"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.create": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description TEAM (default): named, open to members. PERSONAL: the person’s own space, without a name, at most one per account; invite after converting it.
+                     * @enum {string}
+                     */
+                    kind?: "PERSONAL" | "TEAM";
+                    /**
+                     * @description Required for a TEAM, refused for PERSONAL.
+                     * @example Acme
+                     */
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_KIND_DISABLED" | "PERSONAL_ORGANIZATION_EXISTS";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.get": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.delete": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Organization deleted. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.update": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Acme */
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_CONVERSION_REQUIRED";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.convertToTeam": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Acme */
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_ALREADY_TEAM" | "ORGANIZATION_KIND_DISABLED";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.listMembers": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Member"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.removeMember": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                membershipId: string;
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Member removed. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE" | "OWNER_REQUIRED";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "MEMBERSHIP_NOT_FOUND" | "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "LAST_OWNER";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.changeMemberRole": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                membershipId: string;
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description An organization role.
+                     * @example rol_builtin_member
+                     */
+                    roleId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE" | "OWNER_REQUIRED";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "MEMBERSHIP_NOT_FOUND" | "ORGANIZATION_NOT_FOUND" | "ROLE_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "LAST_OWNER";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.listRoles": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Role"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.listInvitations": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Invitation"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.invite": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @example bob@example.com
+                     */
+                    email: string;
+                    /**
+                     * @description An organization role.
+                     * @example rol_builtin_member
+                     */
+                    roleId: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invitation"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE" | "OWNER_REQUIRED";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_FOUND" | "ORGANIZATION_NOT_FOUND" | "ROLE_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ALREADY_MEMBER" | "INVITATION_NOT_PENDING" | "ORGANIZATION_CONVERSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATIONS_NOT_CONFIGURED";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.revokeInvitation": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                invitationId: string;
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Invitation revoked. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_FOUND" | "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.listAccessRequests": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["AccessRequest"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.requestAccess": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Shown to the members who review the request.
+                     * @example Hi, I work on the Acme project.
+                     */
+                    message?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description A request was already pending. */
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequest"];
+                };
+            };
+            /** @description Request created. */
+            201: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequest"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ALREADY_MEMBER";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUESTS_NOT_CONFIGURED";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.acceptAccessRequest": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description An organization role.
+                     * @example rol_builtin_member
+                     */
+                    roleId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequest"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE" | "OWNER_REQUIRED";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUEST_NOT_FOUND" | "ORGANIZATION_NOT_FOUND" | "ROLE_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUEST_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.refuseAccessRequest": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequest"];
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUEST_NOT_FOUND" | "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUEST_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.cancelAccessRequest": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request cancelled. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUEST_NOT_FOUND" | "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUEST_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "invitations.list": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Invitation"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+        };
+    };
+    "invitations.inspect": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Token of the invitation link (the `{token}` of `invitationUrlTemplate`).
+                     * @example n3Jv0d7oQ2xk9Yt1Rr4c8Wm6Zs5Lp0Aa2Bb3Cc4Dd5E
+                     */
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invitation"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "invitations.accept": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Token of the invitation link (the `{token}` of `invitationUrlTemplate`).
+                     * @example n3Jv0d7oQ2xk9Yt1Rr4c8Wm6Zs5Lp0Aa2Bb3Cc4Dd5E
+                     */
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "INSUFFICIENT_SCOPE" | "INVITATION_EMAIL_MISMATCH";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "invitations.acceptById": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                invitationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "EMAIL_NOT_VERIFIED" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "invitations.decline": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Token of the invitation link (the `{token}` of `invitationUrlTemplate`).
+                     * @example n3Jv0d7oQ2xk9Yt1Rr4c8Wm6Zs5Lp0Aa2Bb3Cc4Dd5E
+                     */
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Invitation declined. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE" | "INVITATION_EMAIL_MISMATCH";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "directory.getOrganization": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "PERSONAL" | "TEAM";
+                        /** @description null for a PERSONAL organization: the front shows its own label, never a made-up name. */
+                        name: string | null;
+                        /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+                        createdBy: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "directory.listMembers": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Member"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "directory.listInvitations": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Invitation"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "directory.listAccountOrganizations": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Organizations not deleted, oldest membership first. */
+                        items: {
+                            organization: {
+                                /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PERSONAL" | "TEAM";
+                                /** @description null for a PERSONAL organization. */
+                                name: string | null;
+                            };
+                            /**
+                             * @description The account’s membership, as the `member.*` events name it.
+                             * @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4
+                             */
+                            membershipId: string;
+                            role: components["schemas"]["NamedRef"];
+                            /** Format: date-time */
+                            joinedAt: string;
+                        }[];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCOUNT_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.list": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Project"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.create": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Landing page */
+                    name: string;
+                    /**
+                     * @description Defaults to the instance's setting.
+                     * @enum {string}
+                     */
+                    visibility?: "organization" | "restricted";
+                    /**
+                     * @description Free reference to an object of your product (e.g. an app id). Pilo never calls the referenced system.
+                     * @example app_42
+                     */
+                    externalReference?: string | null;
+                    /**
+                     * @description Your own JSON object (16 KB at most).
+                     * @example {
+                     *       "color": "blue"
+                     *     }
+                     */
+                    metadata?: {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.listShared": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Project"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+        };
+    };
+    "projects.get": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.delete": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Project deleted. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.update": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Landing page */
+                    name?: string;
+                    /**
+                     * @description `organization`: every member of the organization sees it. `restricted`: its project members only, and organization roles holding `projects.view_all`.
+                     * @enum {string}
+                     */
+                    visibility?: "organization" | "restricted";
+                    /**
+                     * @description Free reference to an object of your product (e.g. an app id). Pilo never calls the referenced system.
+                     * @example app_42
+                     */
+                    externalReference?: string | null;
+                    /**
+                     * @description Your own JSON object (16 KB at most).
+                     * @example {
+                     *       "color": "blue"
+                     *     }
+                     */
+                    metadata?: {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.pin": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Project pinned. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.unpin": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Project unpinned. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.listMembers": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["ProjectMember"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.addMember": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description A member of the project’s organization.
+                     * @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4
+                     */
+                    accountId: string;
+                    /**
+                     * @description A project role.
+                     * @example rol_builtin_viewer
+                     */
+                    roleId: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMember"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROJECT_NOT_FOUND" | "ROLE_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ALREADY_PROJECT_MEMBER";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "NOT_ORGANIZATION_MEMBER";
+                    };
+                };
+            };
+        };
+    };
+    "projects.removeMember": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                memberId: string;
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Project member removed. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROJECT_MEMBER_NOT_FOUND" | "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.changeMemberRole": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                memberId: string;
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description A project role.
+                     * @example rol_builtin_viewer
+                     */
+                    roleId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMember"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROJECT_MEMBER_NOT_FOUND" | "PROJECT_NOT_FOUND" | "ROLE_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.listInvitations": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["ProjectInvitation"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.invite": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @example gus@example.com
+                     */
+                    email: string;
+                    /**
+                     * @description A project role.
+                     * @example rol_builtin_viewer
+                     */
+                    roleId: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectInvitation"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_FOUND" | "PROJECT_NOT_FOUND" | "ROLE_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ALREADY_PROJECT_MEMBER" | "INVITATION_NOT_PENDING" | "ORGANIZATION_CONVERSION_REQUIRED";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATIONS_NOT_CONFIGURED";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "projects.revokeInvitation": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                invitationId: string;
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Invitation revoked. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_FOUND" | "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "projects.listAccessRequests": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["ProjectAccessRequest"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projects.requestAccess": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Shown to the people who review the request.
+                     * @example Hi, I work on this client.
+                     */
+                    message?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description A request was already pending. */
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectAccessRequest"];
+                };
+            };
+            /** @description Request created. */
+            201: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectAccessRequest"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ALREADY_HAS_ACCESS";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUESTS_NOT_CONFIGURED";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "projects.acceptAccessRequest": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description A project role.
+                     * @example rol_builtin_viewer
+                     */
+                    roleId: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectAccessRequest"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUEST_NOT_FOUND" | "PROJECT_NOT_FOUND" | "ROLE_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUEST_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "projects.refuseAccessRequest": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectAccessRequest"];
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUEST_NOT_FOUND" | "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUEST_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "projects.cancelAccessRequest": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                projectId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Request cancelled. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUEST_NOT_FOUND" | "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_REQUEST_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "projectInvitations.list": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["ProjectInvitation"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+        };
+    };
+    "projectInvitations.inspect": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Token of the invitation link (the `{token}` of `invitationUrlTemplate`).
+                     * @example n3Jv0d7oQ2xk9Yt1Rr4c8Wm6Zs5Lp0Aa2Bb3Cc4Dd5E
+                     */
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectInvitation"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "projectInvitations.accept": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Token of the invitation link (the `{token}` of `invitationUrlTemplate`).
+                     * @example n3Jv0d7oQ2xk9Yt1Rr4c8Wm6Zs5Lp0Aa2Bb3Cc4Dd5E
+                     */
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE" | "INVITATION_EMAIL_MISMATCH";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_FOUND" | "PROJECT_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "projectInvitations.decline": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Token of the invitation link (the `{token}` of `invitationUrlTemplate`).
+                     * @example n3Jv0d7oQ2xk9Yt1Rr4c8Wm6Zs5Lp0Aa2Bb3Cc4Dd5E
+                     */
+                    token: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Invitation declined. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE" | "INVITATION_EMAIL_MISMATCH";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVITATION_NOT_PENDING";
+                    };
+                };
+            };
+        };
+    };
+    "catalog.listProducts": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+                locale?: string;
+                market?: string;
+            };
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Product"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "MARKET_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "catalog.getProduct": {
+        parameters: {
+            query?: {
+                locale?: string;
+                market?: string;
+            };
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "MARKET_NOT_FOUND" | "PRODUCT_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "commerce.getEntitlements": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example {
+                         *       "projects.max": 20,
+                         *       "members.max": 5,
+                         *       "custom_domain": true
+                         *     }
+                         */
+                        entitlements: {
+                            [key: string]: boolean | number | "unlimited";
+                        };
+                        /** @description Active product of the instance's primary group. */
+                        primaryProduct: {
+                            key: string;
+                            name: string;
+                            revision: number;
+                            /** @enum {string} */
+                            origin: "subscription" | "purchase";
+                        } | null;
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "commerce.listSubscriptions": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Subscription"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "commerce.listPurchases": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Purchase"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "commerce.listAllocations": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Allocations in force now. */
+                        items: components["schemas"]["Allocation"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "usage.reportEvent": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The idempotency key of the request: the same as `id` in the body. One of the two is required; when both are sent they must be equal (`400` otherwise). */
+                "Idempotency-Key"?: string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @deprecated
+                     * @description Deprecated: the source is the one the API key is linked to. When sent, it must be that source.
+                     * @example product-backend
+                     */
+                    source?: string;
+                    /**
+                     * @description Idempotency key chosen by the source, unique across the whole source (every organization). Required here or in the `Idempotency-Key` header; equal when both are sent.
+                     * @example task_123:llm
+                     */
+                    id?: string;
+                    /** @example org_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+                    organizationId: string;
+                    /** @description For reporting. */
+                    projectId?: string | null;
+                    /** Format: date-time */
+                    occurredAt: string;
+                    items: {
+                        /** @example llm.output_tokens */
+                        meter: string;
+                        /**
+                         * @description 6 decimals at most.
+                         * @example 5420
+                         */
+                        quantity: number;
+                        /**
+                         * @description Free key/value pairs (provider, model…), meaningless to Pilo.
+                         * @default {}
+                         * @example {
+                         *       "provider": "p1",
+                         *       "model": "m1"
+                         *     }
+                         */
+                        dimensions?: {
+                            [key: string]: string;
+                        };
+                    }[];
+                    /**
+                     * @description A pending reservation of the same organization and source: the event cost counts against it. A settled, released or expired one: `RESERVATION_CLOSED`.
+                     * @example crs_01jbz3k6w0q8m2v4t6y8a0c2e4
+                     */
+                    reservationId?: string | null;
+                    /** @description Informative, not interpreted (4 KB at most). Excluded from idempotency: a retry keeps the first metadata. */
+                    metadata?: {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Already recorded. */
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Pilo id of the recorded event. */
+                        id: string;
+                        source: string;
+                        /** @description The idempotency key sent by the source. */
+                        eventId: string;
+                        organizationId: string;
+                        pricingVersion: number | null;
+                        /** @description Credits consumed by the event. */
+                        credits: number;
+                        items: {
+                            meter: string;
+                            quantity: number;
+                            dimensions: {
+                                [key: string]: string;
+                            };
+                            /** @description null when no rule applies. */
+                            rate: number | null;
+                            credits: number;
+                        }[];
+                        /** @description Credits available after the event (negative while in debt). */
+                        available: number;
+                    };
+                };
+            };
+            /** @description Event recorded. */
+            201: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Pilo id of the recorded event. */
+                        id: string;
+                        source: string;
+                        /** @description The idempotency key sent by the source. */
+                        eventId: string;
+                        organizationId: string;
+                        pricingVersion: number | null;
+                        /** @description Credits consumed by the event. */
+                        credits: number;
+                        items: {
+                            meter: string;
+                            quantity: number;
+                            dimensions: {
+                                [key: string]: string;
+                            };
+                            /** @description null when no rule applies. */
+                            rate: number | null;
+                            credits: number;
+                        }[];
+                        /** @description Credits available after the event (negative while in debt). */
+                        available: number;
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE" | "USAGE_SOURCE_FORBIDDEN";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RESERVATION_CLOSED" | "USAGE_EVENT_CONFLICT";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CREDIT_LIMIT_EXCEEDED" | "UNKNOWN_METER" | "UNKNOWN_RESERVATION" | "UNKNOWN_USAGE_SOURCE";
+                    };
+                };
+            };
+        };
+    };
+    "usage.getCredits": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Acme Token */
+                        unitName: string;
+                        /** @description Remaining credits of grants not expired, minus debt. */
+                        available: number;
+                        /** @description Credits held by pending reservations. */
+                        reserved: number;
+                        /** @description The next grants to expire with credits left; null when none expires. */
+                        nextExpiry: {
+                            /** Format: date-time */
+                            at: string;
+                            /** @description Credits left in the grants expiring then. */
+                            amount: number;
+                        } | null;
+                        /** @description Consumption not covered by credits, repaid by the next grant. */
+                        debt: number;
+                        /** @description Period of the current recurring credit allocations. */
+                        period: components["schemas"]["Period"] | null;
+                        /** @description Recurring credits allocated for the period. */
+                        allowance: number;
+                        /** @description Credits consumed during the period. */
+                        used: number;
+                        included: {
+                            meter: string;
+                            amount: number;
+                            used: number;
+                            remaining: number;
+                            /** Format: date-time */
+                            periodStart: string;
+                            /** Format: date-time */
+                            periodEnd: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "usage.getUsage": {
+        parameters: {
+            query: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                from: string;
+                groupBy?: "day" | "meter" | "project";
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+                to: string;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        groupBy: "day" | "meter" | "project";
+                        items: {
+                            /** @description Day (UTC), meter key or project id (empty without project). */
+                            key: string;
+                            quantity: number;
+                            credits: number;
+                            lines: number;
+                        }[];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "usage.reserveCredits": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The idempotency key of the request: the same as `idempotencyKey` in the body. One of the two is required; when both are sent they must be equal (`400` otherwise). */
+                "Idempotency-Key"?: string;
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Credits to engage, 6 decimals at most. Pilo does not estimate it.
+                     * @example 500
+                     */
+                    amount: number;
+                    /**
+                     * @description Unique across the source: a retry with the same content returns the same reservation. Required here or in the `Idempotency-Key` header; equal when both are sent.
+                     * @example op_123
+                     */
+                    idempotencyKey?: string;
+                    /** @description Free reference of the operation, not interpreted. */
+                    reference?: string | null;
+                    /** @description Defaults to the instance default; at most the instance maximum ahead. */
+                    expiresAt?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Already reserved. */
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditReservation"];
+                };
+            };
+            /** @description Reserved. */
+            201: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditReservation"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /** @description Not enough credits (`INSUFFICIENT_CREDITS`); `details.available` gives what can still be reserved. */
+            402: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_CREDITS";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE" | "USAGE_SOURCE_FORBIDDEN";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RESERVATION_CONFLICT";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CREDIT_LIMIT_EXCEEDED" | "UNKNOWN_USAGE_SOURCE";
+                    };
+                };
+            };
+        };
+    };
+    "usage.getReservation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                organizationId: string;
+                reservationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditReservation"];
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE" | "USAGE_SOURCE_FORBIDDEN";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND" | "RESERVATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "usage.settleReservation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                organizationId: string;
+                reservationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditReservation"];
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE" | "USAGE_SOURCE_FORBIDDEN";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND" | "RESERVATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RESERVATION_CLOSED";
+                    };
+                };
+            };
+        };
+    };
+    "usage.releaseReservation": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                organizationId: string;
+                reservationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditReservation"];
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE" | "USAGE_SOURCE_FORBIDDEN";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND" | "RESERVATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RESERVATION_CLOSED";
+                    };
+                };
+            };
+        };
+    };
+    "billing.createCheckout": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description A catalog price: Pilo resolves the product, its revision, the provider price and the amount. Or checkoutLink. */
+                    priceId?: string;
+                    /**
+                     * @description A checkout link's token, in place of priceId: its price, its quantity, its promotion code and its return addresses apply. 404 CHECKOUT_LINK_NOT_FOUND; 422 CHECKOUT_LINK_UNUSABLE with details.reason ARCHIVED or EXPIRED.
+                     * @example q3Xh9vT2bKp8LmN4rS6wYz1A
+                     */
+                    checkoutLink?: string;
+                    /** @description Replaces a link's quantity; 1 when left out without a link. */
+                    quantity?: number;
+                    /** @description A code the buyer typed, compared without case; it replaces a link's code. Refused with 422 PROMOTION_CODE_INVALID and the reason in details.reason. */
+                    promotionCode?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Checkout"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CHECKOUT_LINK_NOT_FOUND" | "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "BILLING_NOT_CONFIGURED";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CHECKOUT_LINK_UNUSABLE" | "PRICE_NOT_PAYABLE" | "PROMOTION_CODE_INVALID" | "PROVIDER_CREDENTIALS_INSUFFICIENT";
+                    };
+                };
+            };
+            /** @description A provider of the instance failed (for example the SMTP server). */
+            502: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROVIDER_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    "billing.getCheckout": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                checkoutId: string;
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Checkout"];
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CHECKOUT_NOT_FOUND" | "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "billing.listSubscriptions": {
+        parameters: {
+            query?: {
+                /** @description `pageInfo.nextCursor` of the previous page; absent for the first page. */
+                cursor?: string;
+                /** @description Items per page, from 1 to 100. Default 100. */
+                limit?: number;
+            };
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["BillingSubscription"][];
+                        pageInfo: components["schemas"]["PageInfo"];
+                    };
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "billing.changeSubscription": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description A recurring catalog price of the same product, or of a product of the same SINGLE group. */
+                    priceId: string;
+                    /** @description Unchanged when left out. */
+                    quantity?: number;
+                    /**
+                     * @description IMMEDIATE: prorated and invoiced now, applied once that invoice is paid. NEXT_PERIOD: at the renewal. Defaults to the catalog policy (upgradeTiming / downgradeTiming).
+                     * @enum {string}
+                     */
+                    effective?: "IMMEDIATE" | "NEXT_PERIOD";
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingSubscription"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND" | "SUBSCRIPTION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CHANGE_NOT_ALLOWED";
+                    };
+                };
+            };
+            /** @description A provider of the instance failed (for example the SMTP server). */
+            502: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROVIDER_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    "billing.cancelSubscription": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description true: rights stay until the end of the paid period; false: ends as soon as the provider confirms. Defaults to the instance cancellation timing. */
+                    atPeriodEnd?: boolean;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingSubscription"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND" | "SUBSCRIPTION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description A provider of the instance failed (for example the SMTP server). */
+            502: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROVIDER_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    "billing.openPortal": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description A short-lived session of the provider's customer portal: payment methods, invoices, billing details, cancellation. Plan changes go through Pilo. */
+                        url: string;
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "BILLING_NOT_CONFIGURED" | "NO_BILLING_CUSTOMER";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "BILLING_PORTAL_NOT_CONFIGURED";
+                    };
+                };
+            };
+            /** @description A provider of the instance failed (for example the SMTP server). */
+            502: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROVIDER_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    "billing.getCheckoutLink": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example q3Xh9vT2bKp8LmN4rS6wYz1A */
+                        token: string;
+                        /** @description Whether a checkout may start from it now. */
+                        usable: boolean;
+                        /** @description Why it may not: ARCHIVED, EXPIRED, NOT_SELLABLE (the product or the price is inactive or gone) or PROMOTION_CODE_INVALID (see promotionCodeReason). */
+                        reason: ("ARCHIVED" | "EXPIRED" | "NOT_SELLABLE" | "PROMOTION_CODE_INVALID") | null;
+                        promotionCodeReason: ("NOT_FOUND" | "ARCHIVED" | "EXPIRED" | "LIMIT_REACHED" | "PRODUCT_NOT_ELIGIBLE" | "CURRENCY_MISMATCH" | "ZERO_AMOUNT" | "TRIAL_CONFLICT") | null;
+                        product: {
+                            id: string;
+                            /** @description Read GET /v1/catalog/products/{key} for its translated description. */
+                            key: string;
+                        } | null;
+                        price: {
+                            id: string;
+                            /** @enum {string} */
+                            type: "recurring" | "one_time";
+                            /** @description Minor units, for one unit. */
+                            amount: number;
+                            currency: string;
+                            interval: ("month" | "year") | null;
+                            intervalCount: number;
+                            /** @description Days of free trial; null: none. An organization that already had this product starts paid. */
+                            trialDays: number | null;
+                            /** @description Its market key; null: the default price. */
+                            market: string | null;
+                        } | null;
+                        quantity: number;
+                        /** @description Applied in advance. */
+                        promotionCode: string | null;
+                        discount: {
+                            percentOff: number | null;
+                            amountOff: number | null;
+                            currency: string | null;
+                            /** @enum {string} */
+                            duration: "ONCE" | "REPEATING" | "FOREVER";
+                            durationMonths: number | null;
+                        } | null;
+                        /** @description Minor units, for the quantity. */
+                        subtotal: number | null;
+                        /** @description Off the first payment; 0 when the code is refused. */
+                        discountAmount: number;
+                        /** @description What the first payment would charge. */
+                        total: number | null;
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "CHECKOUT_LINK_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+}
