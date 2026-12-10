@@ -1,6 +1,6 @@
 {
   "name": "@pilo-sh/sdk",
-  "version": "0.4.0",
+  "version": "0.6.0",
   "description": "TypeScript SDK of the Pilo runtime API",
   "homepage": "https://github.com/pilo-sh/pilo-js#readme",
   "bugs": {
