@@ -14,6 +14,7 @@ export type BillingSubscription = components['schemas']['BillingSubscription'];
 export type Checkout = components['schemas']['Checkout'];
 export type CodeSent = components['schemas']['CodeSent'];
 export type CreditReservation = components['schemas']['CreditReservation'];
+export type DirectoryMember = components['schemas']['DirectoryMember'];
 export type EarlyAccessRequest = components['schemas']['EarlyAccessRequest'];
 export type Invitation = components['schemas']['Invitation'];
 export type Inviter = components['schemas']['Inviter'];

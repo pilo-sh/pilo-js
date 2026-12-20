@@ -1880,6 +1880,27 @@ export interface components {
             createdAt: string;
             closedAt: string | null;
         };
+        DirectoryMember: {
+            /** @example mem_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            accountId: string;
+            email: string | null;
+            firstName: string | null;
+            avatarUrl: string | null;
+            role: components["schemas"]["NamedRef"];
+            /** Format: date-time */
+            joinedAt: string;
+            /**
+             * @description The member's effective permissions in this organization, as `permissions` of an organization read with the person's session.
+             * @example [
+             *       "projects.create",
+             *       "project.view",
+             *       "studio:apps.publish"
+             *     ]
+             */
+            permissions: string[];
+        };
         EarlyAccessRequest: {
             /** @example ear_01jbz3k6w0q8m2v4t6y8a0c2e4 */
             id: string;
@@ -8151,7 +8172,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        items: components["schemas"]["Member"][];
+                        items: components["schemas"]["DirectoryMember"][];
                         pageInfo: components["schemas"]["PageInfo"];
                     };
                 };
@@ -8355,6 +8376,15 @@ export interface operations {
                              */
                             membershipId: string;
                             role: components["schemas"]["NamedRef"];
+                            /**
+                             * @description The member's effective permissions in this organization, as `permissions` of an organization read with the person's session.
+                             * @example [
+                             *       "projects.create",
+                             *       "project.view",
+                             *       "studio:apps.publish"
+                             *     ]
+                             */
+                            permissions: string[];
                             /** Format: date-time */
                             joinedAt: string;
                         }[];
