@@ -191,6 +191,7 @@ export type PiloErrorCode =
   | 'EMAIL_CHANGE_NOT_PENDING'
   | 'EMAIL_NOT_VERIFIED'
   | 'FORBIDDEN'
+  | 'IMAGE_FORMAT_UNSUPPORTED'
   | 'INSUFFICIENT_CREDITS'
   | 'INSUFFICIENT_SCOPE'
   | 'INTERNAL_ERROR'
@@ -377,6 +378,19 @@ export interface OperationErrorCodes {
   'account.update':
     | 'INSUFFICIENT_SCOPE'
     | 'INVALID_REQUEST'
+    | 'SESSION_INVALID'
+    | 'SESSION_REQUIRED'
+    | 'UNAUTHENTICATED';
+  'account.uploadAvatar':
+    | 'IMAGE_FORMAT_UNSUPPORTED'
+    | 'INSUFFICIENT_SCOPE'
+    | 'INVALID_REQUEST'
+    | 'PAYLOAD_TOO_LARGE'
+    | 'SESSION_INVALID'
+    | 'SESSION_REQUIRED'
+    | 'UNAUTHENTICATED';
+  'account.removeAvatar':
+    | 'INSUFFICIENT_SCOPE'
     | 'SESSION_INVALID'
     | 'SESSION_REQUIRED'
     | 'UNAUTHENTICATED';

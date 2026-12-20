@@ -291,6 +291,27 @@ export interface paths {
         patch: operations["account.update"];
         trace?: never;
     };
+    "/v1/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Upload the own photo
+         * @description The body is the image itself: PNG, JPEG or WebP, recognized by its bytes, 256 KB at most (`PAYLOAD_TOO_LARGE`); SVG and every other format answer `IMAGE_FORMAT_UNSUPPORTED`. Its metadata (EXIF, a phone photo’s position included) is removed. Pilo serves it publicly at the new `avatarUrl`, a path of this API that changes at each upload (ADR-027). It replaces any address, a sign-in provider’s included.
+         */
+        put: operations["account.uploadAvatar"];
+        post?: never;
+        /** Remove the own photo, whatever its source */
+        delete: operations["account.removeAvatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/password": {
         parameters: {
             query?: never;
@@ -1766,6 +1787,7 @@ export interface components {
             /** @description The address a pending email change asks for, until its code is verified or the change is cancelled; null otherwise. The account signs in with `email` meanwhile. */
             pendingEmail: string | null;
             firstName: string;
+            /** @description The person’s photo: an https address (the application’s, or a sign-in provider’s), or for an uploaded photo a path of this API (`/v1/account-avatars/avt_…`), to resolve against the API’s address. Public, needs no credential, changes at each upload. */
             avatarUrl: string | null;
             locale: string;
             /** @enum {string} */
@@ -3821,7 +3843,7 @@ export interface operations {
                 "application/json": {
                     /** @example Ada */
                     firstName?: string;
-                    /** @description https URL; null removes it. */
+                    /** @description The application’s own https address (Pilo never fetches it), or null to remove the photo. Replaces a photo the person uploaded (PUT /v1/me/avatar). */
                     avatarUrl?: string | null;
                     /** @example fr */
                     locale?: string;
@@ -3851,6 +3873,170 @@ export interface operations {
                         /** @enum {string} */
                         code?: "INVALID_REQUEST";
                     };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+        };
+    };
+    "account.uploadAvatar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/png": string;
+                "image/jpeg": string;
+                "image/webp": string;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Error. */
+            413: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PAYLOAD_TOO_LARGE";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "IMAGE_FORMAT_UNSUPPORTED";
+                    };
+                };
+            };
+        };
+    };
+    "account.removeAvatar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
                 };
             };
             /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */

@@ -178,6 +178,26 @@ export function createResources(transport: Transport) {
       },
 
       /**
+       * Upload the own photo
+       *
+       * The body is the image itself: PNG, JPEG or WebP, recognized by its bytes, 256 KB at most (`PAYLOAD_TOO_LARGE`); SVG and every other format answer `IMAGE_FORMAT_UNSUPPORTED`. Its metadata (EXIF, a phone photo’s position included) is removed. Pilo serves it publicly at the new `avatarUrl`, a path of this API that changes at each upload (ADR-027). It replaces any address, a sign-in provider’s included.
+       *
+       * `PUT /v1/me/avatar` · scope `users.act`
+       */
+      uploadAvatar(file: PiloFile, options: SessionCallOptions): PiloPromise<models.Account> {
+        return transport.request('PUT', '/v1/me/avatar', { file }, options);
+      },
+
+      /**
+       * Remove the own photo, whatever its source
+       *
+       * `DELETE /v1/me/avatar` · scope `users.act`
+       */
+      removeAvatar(options: SessionCallOptions): PiloPromise<models.Account> {
+        return transport.request('DELETE', '/v1/me/avatar', {  }, options);
+      },
+
+      /**
        * Change the own password
        *
        * Needs the current password. The person’s other sessions end; the session used stays valid, and the account’s address is told by email. `INVALID_CURRENT_PASSWORD` (403) carries `details.remainingAttempts`; 5 wrong passwords lock the account’s password checks for 60 seconds (`TOO_MANY_ATTEMPTS`, `retryAfter`). `PASSWORD_NOT_SET` (409): the account signs in with a provider only and sets a password with a password reset.
