@@ -46,6 +46,7 @@ function headersOf(apiKey: string, input: RequestInput, options: RequestOptions)
   const headers = new Headers({ accept: JSON_CONTENT_TYPE });
   headers.set(AUTHORIZATION_HEADER, `Bearer ${apiKey}`);
   if (input.body !== undefined) headers.set('content-type', JSON_CONTENT_TYPE);
+  if (input.file !== undefined) headers.set('content-type', input.file.contentType);
   if (options.sessionToken !== undefined) headers.set(SESSION_TOKEN_HEADER, options.sessionToken);
   if (options.clientIp !== undefined) headers.set(CLIENT_IP_HEADER, options.clientIp);
   if (options.requestId !== undefined) headers.set(REQUEST_ID_HEADER, options.requestId);
@@ -102,6 +103,7 @@ export function createTransport(options: PiloOptions): Transport {
         method,
         headers: headersOf(options.apiKey, input, call),
         ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
+        ...(input.file === undefined ? {} : { body: input.file.bytes }),
         ...(call.signal === undefined ? {} : { signal: call.signal }),
       });
       body = await jsonOf(response);

@@ -6,6 +6,7 @@ export type {
   PageOptions,
   Pilo,
   PiloCreateResponse,
+  PiloFile,
   PiloOptions,
   PiloPage,
   PiloPromise,

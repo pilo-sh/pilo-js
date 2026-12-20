@@ -104,6 +104,15 @@ export interface RequestInput {
   path?: Record<string, string>;
   query?: Record<string, QueryValue>;
   body?: unknown;
+  /** A file sent as the body, as it is, instead of JSON. */
+  file?: PiloFile;
+}
+
+/** A file an operation sends as it is, such as an organization's logo. */
+export interface PiloFile {
+  /** Its media type, e.g. `image/png`. */
+  contentType: string;
+  bytes: Uint8Array;
 }
 
 /** Sends one request of the runtime API: what the generated resources are built on. */

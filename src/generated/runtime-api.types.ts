@@ -654,8 +654,32 @@ export interface paths {
         delete: operations["organizations.delete"];
         options?: never;
         head?: never;
-        /** Rename an organization (organization.update) */
+        /**
+         * Rename an organization, or set its logo address (organization.update)
+         * @description Takes `name`, `logoUrl` or both. `logoUrl` is the application’s own https address for the logo (Pilo never fetches it), or null to remove the logo; it replaces an image Pilo stored. A PERSONAL organization has no name (`CONVERSION_REQUIRED`), but may have a logo.
+         */
         patch: operations["organizations.update"];
+        trace?: never;
+    };
+    "/v1/organizations/{organizationId}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Upload the organization’s logo (organization.update)
+         * @description The body is the image itself: PNG, JPEG or WebP, recognized by its bytes, 256 KB at most (`PAYLOAD_TOO_LARGE`); SVG and every other format answer `LOGO_FORMAT_UNSUPPORTED`. Its metadata (EXIF, XMP, text) is removed. Pilo serves it publicly at the new `logoUrl`, a path of this API that changes at each upload (ADR-026).
+         */
+        put: operations["organizations.uploadLogo"];
+        post?: never;
+        /** Remove the organization’s logo (organization.update) */
+        delete: operations["organizations.removeLogo"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/organizations/{organizationId}/convert-to-team": {
@@ -2006,6 +2030,11 @@ export interface components {
             kind: "PERSONAL" | "TEAM";
             /** @description null for a PERSONAL organization: the front shows its own label, never a made-up name. */
             name: string | null;
+            /**
+             * @description The organization's logo: a path of this API (`/v1/organization-logos/…`) serving an uploaded image, resolved against the API's address, or the application's own https address; null without a logo.
+             * @example /v1/organization-logos/olg_0123456789abcdefghjkmnpqrstvwxyz012345
+             */
+            logoUrl: string | null;
             /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
             createdBy: string;
             /** Format: date-time */
@@ -6115,7 +6144,12 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @example Acme */
-                    name: string;
+                    name?: string;
+                    /**
+                     * @description The application’s own https address for the logo (Pilo never fetches it), or null to remove the logo. To have Pilo store an image, `PUT /v1/organizations/{organizationId}/logo`.
+                     * @example https://cdn.example.com/acme.png
+                     */
+                    logoUrl?: string | null;
                 };
             };
         };
@@ -6201,6 +6235,202 @@ export interface operations {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
                         code?: "ORGANIZATION_CONVERSION_REQUIRED";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.uploadLogo": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/png": string;
+                "image/jpeg": string;
+                "image/webp": string;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Error. */
+            413: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PAYLOAD_TOO_LARGE";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "LOGO_FORMAT_UNSUPPORTED";
+                    };
+                };
+            };
+        };
+    };
+    "organizations.removeLogo": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Organization"];
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
                     };
                 };
             };
@@ -8088,6 +8318,11 @@ export interface operations {
                         kind: "PERSONAL" | "TEAM";
                         /** @description null for a PERSONAL organization: the front shows its own label, never a made-up name. */
                         name: string | null;
+                        /**
+                         * @description The organization's logo: a path of this API (`/v1/organization-logos/…`) serving an uploaded image, resolved against the API's address, or the application's own https address; null without a logo.
+                         * @example /v1/organization-logos/olg_0123456789abcdefghjkmnpqrstvwxyz012345
+                         */
+                        logoUrl: string | null;
                         /** @example usr_01jbz3k6w0q8m2v4t6y8a0c2e4 */
                         createdBy: string;
                         /** Format: date-time */
@@ -8369,6 +8604,11 @@ export interface operations {
                                 kind: "PERSONAL" | "TEAM";
                                 /** @description null for a PERSONAL organization. */
                                 name: string | null;
+                                /**
+                                 * @description The organization's logo: a path of this API (`/v1/organization-logos/…`) serving an uploaded image, resolved against the API's address, or the application's own https address; null without a logo.
+                                 * @example /v1/organization-logos/olg_0123456789abcdefghjkmnpqrstvwxyz012345
+                                 */
+                                logoUrl: string | null;
                             };
                             /**
                              * @description The account’s membership, as the `member.*` events name it.
@@ -12250,6 +12490,8 @@ export interface operations {
                     quantity?: number;
                     /** @description A code the buyer typed, compared without case; it replaces a link's code. Refused with 422 PROMOTION_CODE_INVALID and the reason in details.reason. */
                     promotionCode?: string;
+                    /** @description true: the subscription starts paid, even when the price has trial days. For an application that grants trials its own way, e.g. once per person rather than once per organization and product. Charged at the checkout, and a promotion code applies as without a trial. Ignored for a one-time price. */
+                    skipTrial?: boolean;
                 };
             };
         };

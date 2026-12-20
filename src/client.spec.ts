@@ -94,6 +94,23 @@ describe('createPilo', () => {
     expect(request.signal).toBe(controller.signal);
   });
 
+  it('sends a file as it is, with its own type', async () => {
+    const { pilo, fetch } = clientAnswering(answer(200, { id: 'org_1' }));
+    const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+
+    await pilo.organizations.uploadLogo(
+      'org_1',
+      { contentType: 'image/png', bytes },
+      { sessionToken: SESSION_TOKEN },
+    );
+
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect(String(url)).toBe('https://api.example.com/v1/organizations/org_1/logo');
+    expect(init?.method).toBe('PUT');
+    expect(new Headers(init?.headers).get('content-type')).toBe('image/png');
+    expect(init?.body).toBe(bytes);
+  });
+
   it('requires by type what the contract requires', () => {
     const { pilo } = clientAnswering(answer(200, {}));
     const typed = () => {
