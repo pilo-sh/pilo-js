@@ -1107,6 +1107,17 @@ export function createResources(transport: Transport) {
       releaseReservation(organizationId: string, reservationId: string, options?: CallOptions): PiloPromise<models.CreditReservation> {
         return transport.request('POST', '/v1/organizations/{organizationId}/credit-reservations/{reservationId}/release', { path: { organizationId, reservationId } }, options);
       },
+
+      /**
+       * The organization's credits, for a usage source
+       *
+       * The same view as `usage.getCredits` without a session: available, debt, allowance and use of the current period, included meter quantities. The API key must be linked to an active usage source (`USAGE_SOURCE_FORBIDDEN` otherwise).
+       *
+       * `GET /v1/organizations/{organizationId}/credit-balance` · scope `usage.read`
+       */
+      getCreditBalance(organizationId: string, options?: CallOptions): PiloPromise<models.UsageGetCreditBalanceResponse> {
+        return transport.request('GET', '/v1/organizations/{organizationId}/credit-balance', { path: { organizationId } }, options);
+      },
     },
     billing: {
       /**

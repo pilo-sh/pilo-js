@@ -1623,6 +1623,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/organizations/{organizationId}/credit-balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The organization's credits, for a usage source
+         * @description The same view as `usage.getCredits` without a session: available, debt, allowance and use of the current period, included meter quantities. The API key must be linked to an active usage source (`USAGE_SOURCE_FORBIDDEN` otherwise).
+         */
+        get: operations["usage.getCreditBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/organizations/{organizationId}/checkouts": {
         parameters: {
             query?: never;
@@ -12643,6 +12663,124 @@ export interface operations {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
                         code?: "RESERVATION_CLOSED";
+                    };
+                };
+            };
+        };
+    };
+    "usage.getCreditBalance": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path: {
+                organizationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Acme Token */
+                        unitName: string;
+                        /** @description Remaining credits of grants not expired, minus debt. */
+                        available: number;
+                        /** @description Credits held by pending reservations. */
+                        reserved: number;
+                        /** @description The next grants to expire with credits left; null when none expires. */
+                        nextExpiry: {
+                            /** Format: date-time */
+                            at: string;
+                            /** @description Credits left in the grants expiring then. */
+                            amount: number;
+                        } | null;
+                        /** @description Consumption not covered by credits, repaid by the next grant. */
+                        debt: number;
+                        /** @description Period of the current recurring credit allocations. */
+                        period: components["schemas"]["Period"] | null;
+                        /** @description Recurring credits allocated for the period. */
+                        allowance: number;
+                        /** @description Credits consumed during the period. */
+                        used: number;
+                        included: {
+                            meter: string;
+                            amount: number;
+                            used: number;
+                            remaining: number;
+                            /** Format: date-time */
+                            periodStart: string;
+                            /** Format: date-time */
+                            periodEnd: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE" | "USAGE_SOURCE_FORBIDDEN";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNKNOWN_USAGE_SOURCE";
                     };
                 };
             };

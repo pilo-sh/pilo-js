@@ -153,6 +153,7 @@ export type UsageGetCreditsResponse = Json<paths['/v1/organizations/{organizatio
 export type UsageGetUsageQuery = Omit<NonNullable<paths['/v1/organizations/{organizationId}/usage']['get']['parameters']['query']>, 'limit' | 'cursor'>;
 export type UsageGetUsageResponse = Json<paths['/v1/organizations/{organizationId}/usage']['get']['responses'][200]>;
 export type UsageReserveCreditsParams = Json<paths['/v1/organizations/{organizationId}/credit-reservations']['post']['requestBody']>;
+export type UsageGetCreditBalanceResponse = Json<paths['/v1/organizations/{organizationId}/credit-balance']['get']['responses'][200]>;
 
 // billing
 export type BillingCreateCheckoutParams = Json<paths['/v1/organizations/{organizationId}/checkouts']['post']['requestBody']>;
@@ -1159,6 +1160,12 @@ export interface OperationErrorCodes {
     | 'RESERVATION_CLOSED'
     | 'RESERVATION_NOT_FOUND'
     | 'UNAUTHENTICATED'
+    | 'USAGE_SOURCE_FORBIDDEN';
+  'usage.getCreditBalance':
+    | 'INSUFFICIENT_SCOPE'
+    | 'ORGANIZATION_NOT_FOUND'
+    | 'UNAUTHENTICATED'
+    | 'UNKNOWN_USAGE_SOURCE'
     | 'USAGE_SOURCE_FORBIDDEN';
   'billing.createCheckout':
     | 'ACCESS_PENDING'
