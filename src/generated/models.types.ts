@@ -20,6 +20,7 @@ export type Invitation = components['schemas']['Invitation'];
 export type Inviter = components['schemas']['Inviter'];
 export type LinkedProvider = components['schemas']['LinkedProvider'];
 export type Member = components['schemas']['Member'];
+export type MySession = components['schemas']['MySession'];
 export type NamedRef = components['schemas']['NamedRef'];
 export type OAuthProvider = components['schemas']['OAuthProvider'];
 export type Organization = components['schemas']['Organization'];
@@ -71,6 +72,7 @@ export type AccountUpdateParams = Json<paths['/v1/me']['patch']['requestBody']>;
 export type AccountChangePasswordParams = Json<paths['/v1/me/password']['put']['requestBody']>;
 export type AccountStartEmailChangeParams = Json<paths['/v1/me/email-change']['post']['requestBody']>;
 export type AccountVerifyEmailChangeParams = Json<paths['/v1/me/email-change/verify']['post']['requestBody']>;
+export type AccountListSessionsResponse = Json<paths['/v1/me/sessions']['get']['responses'][200]>;
 export type AccountDeleteParams = Json<paths['/v1/me/deletion']['post']['requestBody']>;
 export type AccountStartProviderLinkParams = Json<paths['/v1/me/sign-in-methods/{provider}/link']['post']['requestBody']>;
 export type AccountStartProviderLinkResponse = Json<paths['/v1/me/sign-in-methods/{provider}/link']['post']['responses'][200]>;
@@ -243,6 +245,7 @@ export type PiloErrorCode =
   | 'RESET_TOKEN_INVALID'
   | 'ROLE_NOT_FOUND'
   | 'SESSION_INVALID'
+  | 'SESSION_NOT_FOUND'
   | 'SESSION_REQUIRED'
   | 'SIGN_IN_METHOD_ALREADY_LINKED'
   | 'SIGN_IN_METHOD_NOT_LINKED'
@@ -444,6 +447,22 @@ export interface OperationErrorCodes {
     | 'SESSION_INVALID'
     | 'SESSION_REQUIRED'
     | 'TOO_MANY_ATTEMPTS'
+    | 'UNAUTHENTICATED';
+  'account.listSessions':
+    | 'INSUFFICIENT_SCOPE'
+    | 'SESSION_INVALID'
+    | 'SESSION_REQUIRED'
+    | 'UNAUTHENTICATED';
+  'account.revokeSession':
+    | 'INSUFFICIENT_SCOPE'
+    | 'SESSION_INVALID'
+    | 'SESSION_NOT_FOUND'
+    | 'SESSION_REQUIRED'
+    | 'UNAUTHENTICATED';
+  'account.revokeOtherSessions':
+    | 'INSUFFICIENT_SCOPE'
+    | 'SESSION_INVALID'
+    | 'SESSION_REQUIRED'
     | 'UNAUTHENTICATED';
   'account.delete':
     | 'ACCOUNT_HAS_ACTIVE_SUBSCRIPTIONS'

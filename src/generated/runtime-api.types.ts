@@ -396,6 +396,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The signed-in person’s open sessions
+         * @description Newest first, the session of this request marked `current`. Each gives its approximate network and device, never its token nor the full address (ADR-028 § 4).
+         */
+        get: operations["account.listSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * End one of the person’s sessions
+         * @description Ends a session of the signed-in person, the current one included. Its holder is signed out at its next request, and the application’s endpoints receive `session.revoked` with the reason `revoked`. Another person’s session answers 404 exactly like an unknown one.
+         */
+        delete: operations["account.revokeSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/sessions/revoke-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End every other session of the person
+         * @description Keeps the session of this request. The application’s endpoints receive `session.revoked` with the reason `revoked`. Succeeds as well when there is no other session.
+         */
+        post: operations["account.revokeOtherSessions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/deletion": {
         parameters: {
             query?: never;
@@ -2054,6 +2114,38 @@ export interface components {
             /** Format: date-time */
             joinedAt: string;
         };
+        MySession: {
+            /** @example ses_01jbz3k6w0q8m2v4t6y8a0c2e4 */
+            id: string;
+            /** @description The session of this request. */
+            current: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Its last use, known to the identity settings' `sessions.extendAfterHours` (24 hours by default).
+             */
+            lastActiveAt: string;
+            /**
+             * Format: date-time
+             * @description When it ends if it is not used again, under the current lifetimes.
+             */
+            expiresAt: string;
+            /** @description A second factor was proven for it. */
+            mfa: boolean;
+            /**
+             * @description The network of the visitor address forwarded when it opened (/24 for IPv4, /48 for IPv6); never the address. null when none was forwarded.
+             * @example 203.0.113.0/24
+             */
+            approximateAddress: string | null;
+            /** @description Read from the `X-Client-User-Agent` forwarded when it opened; null where it names nothing known. */
+            device: {
+                /** @example Firefox */
+                browser: string | null;
+                /** @example macOS */
+                os: string | null;
+            };
+        };
         /** @description A resource pointed at: its id and its display name. */
         NamedRef: {
             id: string;
@@ -2320,8 +2412,37 @@ export interface components {
         Session: {
             /** @example ses_01jbz3k6w0q8m2v4t6y8a0c2e4 */
             id: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description When the session ends if it is not used again. Use pushes it further, within the lifetimes of the identity settings.
+             */
             expiresAt: string;
+            /**
+             * Format: date-time
+             * @description When the person proved who they are to open this session. A session opened before Pilo recorded it gives its creation.
+             */
+            authenticatedAt: string;
+            /**
+             * @description How, in RFC 8176 values: `pwd` password, `otp` code (authenticator application or emailed), `hwk` passkey, `fed` provider, `rec` recovery code. Empty for a session opened before Pilo recorded it.
+             * @example [
+             *       "pwd",
+             *       "otp"
+             *     ]
+             */
+            methods: ("pwd" | "otp" | "hwk" | "fed" | "rec")[];
+            /** @description When a second factor was proven for this session (at sign-in, or by turning two-factor on in it); null without one. */
+            twoFactorAt: string | null;
+            /** @description `twoFactorAt` is not null. */
+            mfa: boolean;
+            /**
+             * @description `methods`, plus `mfa` when two factors were proven (RFC 8176).
+             * @example [
+             *       "pwd",
+             *       "otp",
+             *       "mfa"
+             *     ]
+             */
+            amr: string[];
         };
         SessionToken: {
             /** @description Session token: send it back in `X-Session-Token`. Never logged by Pilo. */
@@ -2401,6 +2522,8 @@ export interface operations {
             header: {
                 /** @description IP address of the visitor the caller acts for (used for rate limiting). */
                 "x-client-ip": string;
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
             };
@@ -2509,6 +2632,8 @@ export interface operations {
             header: {
                 /** @description IP address of the visitor the caller acts for (used for rate limiting). */
                 "x-client-ip": string;
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
             };
@@ -2627,6 +2752,8 @@ export interface operations {
             header: {
                 /** @description IP address of the visitor the caller acts for (used for rate limiting). */
                 "x-client-ip": string;
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
             };
@@ -2725,6 +2852,8 @@ export interface operations {
             header: {
                 /** @description IP address of the visitor the caller acts for (used for rate limiting). */
                 "x-client-ip": string;
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
             };
@@ -2825,6 +2954,8 @@ export interface operations {
             header: {
                 /** @description IP address of the visitor the caller acts for (used for rate limiting). */
                 "x-client-ip": string;
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
             };
@@ -2922,6 +3053,8 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
                 /** @description Session token of the signed-in person the caller acts for. */
@@ -2981,6 +3114,8 @@ export interface operations {
             header: {
                 /** @description IP address of the visitor the caller acts for (used for rate limiting). */
                 "x-client-ip": string;
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
             };
@@ -3093,6 +3228,8 @@ export interface operations {
             header: {
                 /** @description IP address of the visitor the caller acts for (used for rate limiting). */
                 "x-client-ip": string;
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
             };
@@ -3192,6 +3329,8 @@ export interface operations {
             header: {
                 /** @description IP address of the visitor the caller acts for (used for rate limiting). */
                 "x-client-ip": string;
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
             };
@@ -3288,6 +3427,8 @@ export interface operations {
             header: {
                 /** @description IP address of the visitor the caller acts for (used for rate limiting). */
                 "x-client-ip": string;
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
             };
@@ -3396,6 +3537,8 @@ export interface operations {
                 limit?: number;
             };
             header?: {
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
             };
@@ -3471,6 +3614,8 @@ export interface operations {
             header: {
                 /** @description IP address of the visitor the caller acts for (used for rate limiting). */
                 "x-client-ip": string;
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
             };
@@ -3590,6 +3735,8 @@ export interface operations {
             header: {
                 /** @description IP address of the visitor the caller acts for (used for rate limiting). */
                 "x-client-ip": string;
+                /** @description User agent of the visitor the caller acts for. Stored with a session it opens, and shown to its owner as browser and system (`GET /v1/me/sessions`). */
+                "x-client-user-agent"?: string;
                 /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
                 "x-request-id"?: string;
             };
@@ -4590,6 +4737,196 @@ export interface operations {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
                         code?: "RATE_LIMITED" | "TOO_MANY_ATTEMPTS";
+                    };
+                };
+            };
+        };
+    };
+    "account.listSessions": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        sessions: components["schemas"]["MySession"][];
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+        };
+    };
+    "account.revokeSession": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ended. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_NOT_FOUND";
+                    };
+                };
+            };
+        };
+    };
+    "account.revokeOtherSessions": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The other sessions are ended. */
+            204: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
                     };
                 };
             };

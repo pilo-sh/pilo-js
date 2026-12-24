@@ -1,6 +1,7 @@
 import {
   AUTHORIZATION_HEADER,
   CLIENT_IP_HEADER,
+  CLIENT_USER_AGENT_HEADER,
   CREATED_STATUS,
   IDEMPOTENCY_KEY_HEADER,
   JSON_CONTENT_TYPE,
@@ -49,6 +50,9 @@ function headersOf(apiKey: string, input: RequestInput, options: RequestOptions)
   if (input.file !== undefined) headers.set('content-type', input.file.contentType);
   if (options.sessionToken !== undefined) headers.set(SESSION_TOKEN_HEADER, options.sessionToken);
   if (options.clientIp !== undefined) headers.set(CLIENT_IP_HEADER, options.clientIp);
+  if (options.clientUserAgent !== undefined) {
+    headers.set(CLIENT_USER_AGENT_HEADER, options.clientUserAgent);
+  }
   if (options.requestId !== undefined) headers.set(REQUEST_ID_HEADER, options.requestId);
   if (options.idempotencyKey !== undefined) {
     headers.set(IDEMPOTENCY_KEY_HEADER, options.idempotencyKey);

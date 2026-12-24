@@ -21,6 +21,11 @@ export interface CallOptions {
   /** The visitor's IP address, sent in `x-client-ip`: Pilo rate-limits on it. */
   clientIp?: string;
   /**
+   * The visitor's user agent, sent in `x-client-user-agent` on the calls that open a session: the
+   * person sees it as the session's browser and system (`account.listSessions`).
+   */
+  clientUserAgent?: string;
+  /**
    * A correlation id of yours, sent in `x-request-id`: Pilo answers it in `x-request-id`, on
    * success (`.withResponse()`) as in its errors.
    */

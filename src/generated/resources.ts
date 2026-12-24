@@ -253,6 +253,39 @@ export function createResources(transport: Transport) {
       },
 
       /**
+       * The signed-in person’s open sessions
+       *
+       * Newest first, the session of this request marked `current`. Each gives its approximate network and device, never its token nor the full address (ADR-028 § 4).
+       *
+       * `GET /v1/me/sessions` · scope `users.act`
+       */
+      listSessions(options: SessionCallOptions): PiloPromise<models.AccountListSessionsResponse> {
+        return transport.request('GET', '/v1/me/sessions', {  }, options);
+      },
+
+      /**
+       * End one of the person’s sessions
+       *
+       * Ends a session of the signed-in person, the current one included. Its holder is signed out at its next request, and the application’s endpoints receive `session.revoked` with the reason `revoked`. Another person’s session answers 404 exactly like an unknown one.
+       *
+       * `DELETE /v1/me/sessions/{sessionId}` · scope `users.act`
+       */
+      revokeSession(sessionId: string, options: SessionCallOptions): PiloPromise<void> {
+        return transport.request('DELETE', '/v1/me/sessions/{sessionId}', { path: { sessionId } }, options);
+      },
+
+      /**
+       * End every other session of the person
+       *
+       * Keeps the session of this request. The application’s endpoints receive `session.revoked` with the reason `revoked`. Succeeds as well when there is no other session.
+       *
+       * `POST /v1/me/sessions/revoke-others` · scope `users.act`
+       */
+      revokeOtherSessions(options: SessionCallOptions): PiloPromise<void> {
+        return transport.request('POST', '/v1/me/sessions/revoke-others', {  }, options);
+      },
+
+      /**
        * Delete the own account
        *
        * Needs the current password (`INVALID_CURRENT_PASSWORD`, `TOO_MANY_ATTEMPTS` and `PASSWORD_NOT_SET` as for the password change). Deletes the account, its sessions and sign-in methods: its address can sign up again. Its PERSONAL organization is deleted (`organization.deleted`), it leaves the other organizations (`member.removed`, with the person as actor) and its pending access requests are cancelled. Nothing else is cascaded: refused with 409 `ACCOUNT_OWNS_ORGANIZATIONS` while the account owns a TEAM organization, and 409 `ACCOUNT_HAS_ACTIVE_SUBSCRIPTIONS` while one of its organizations has a running paid subscription; `details.organizations` lists the organizations that block (`id`, `kind`, `name`, null for a PERSONAL one).
