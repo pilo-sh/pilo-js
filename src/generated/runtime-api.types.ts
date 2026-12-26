@@ -262,7 +262,7 @@ export interface paths {
         };
         /**
          * « Who is this session token, with which access »
-         * @description Checked on every request by the BFF. `SESSION_INVALID` when unknown, revoked or expired.
+         * @description Checked on every request by the BFF. `SESSION_INVALID` when unknown, revoked or expired. `account.earlyAccess` is read again at each call.
          */
         get: operations["auth.getSession"];
         put?: never;
@@ -1874,6 +1874,11 @@ export interface components {
             access: "GRANTED" | "WAITLIST";
             /** @description Whether two-factor authentication is on: every sign-in of the account then needs a second step. */
             twoFactor: boolean;
+            /**
+             * @description Where the account’s address stands in early access: `invited` (an admin invited its request), `pending` (a request not invited yet), null without a request or while the address is not verified. Read again at each call. Only on the sign-in responses and `GET /v1/auth/session`; absent elsewhere.
+             * @example invited
+             */
+            earlyAccess?: ("pending" | "invited") | null;
             /** Format: date-time */
             createdAt: string;
         };
