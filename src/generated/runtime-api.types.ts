@@ -730,7 +730,7 @@ export interface paths {
         post?: never;
         /**
          * Delete an organization (organization.delete)
-         * @description Logical deletion: the organization disappears for every member.
+         * @description Logical deletion: the organization disappears for every member. Refused with 409 `ORGANIZATION_HAS_ACTIVE_SUBSCRIPTIONS` while it has a running paid subscription; a past one-time purchase does not block.
          */
         delete: operations["organizations.delete"];
         options?: never;
@@ -6669,6 +6669,20 @@ export interface operations {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
                         code?: "ORGANIZATION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description Business or resource conflict. */
+            409: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_HAS_ACTIVE_SUBSCRIPTIONS";
                     };
                 };
             };

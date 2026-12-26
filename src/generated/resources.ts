@@ -456,7 +456,7 @@ export function createResources(transport: Transport) {
       /**
        * Delete an organization (organization.delete)
        *
-       * Logical deletion: the organization disappears for every member.
+       * Logical deletion: the organization disappears for every member. Refused with 409 `ORGANIZATION_HAS_ACTIVE_SUBSCRIPTIONS` while it has a running paid subscription; a past one-time purchase does not block.
        *
        * `DELETE /v1/organizations/{organizationId}` · scope `users.act`
        */
