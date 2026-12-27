@@ -1947,6 +1947,11 @@ export interface components {
              */
             currentPeriodEnd: string;
             cancelAtPeriodEnd: boolean;
+            /** @description Why it is canceled, said here or in the customer portal; null otherwise or once it renews again. */
+            cancellation: {
+                reason: ("TOO_EXPENSIVE" | "MISSING_FEATURES" | "SWITCHED_SERVICE" | "UNUSED" | "CUSTOMER_SERVICE" | "LOW_QUALITY" | "TOO_COMPLEX" | "OTHER") | null;
+                comment: string | null;
+            } | null;
             endReason: ("USER_CANCELLED" | "PAYMENT_FAILURE" | "PROVIDER_CANCELLED") | null;
             endedAt: string | null;
             /** @description End of the free trial it started with; null: none. */
@@ -2502,6 +2507,11 @@ export interface components {
             currentPeriod: components["schemas"]["Period"];
             pendingChange: components["schemas"]["SubscriptionPendingChange"] | null;
             canceledAt: string | null;
+            /** @description Why it was canceled, when said; null otherwise or once resumed. */
+            cancellation: {
+                reason: ("TOO_EXPENSIVE" | "MISSING_FEATURES" | "SWITCHED_SERVICE" | "UNUSED" | "CUSTOMER_SERVICE" | "LOW_QUALITY" | "TOO_COMPLEX" | "OTHER") | null;
+                comment: string | null;
+            } | null;
             endsAt: string | null;
             /** @description End of the free trial it started with (its first period); null: none. */
             trialEndsAt: string | null;
@@ -13632,6 +13642,13 @@ export interface operations {
                 "application/json": {
                     /** @description true: rights stay until the end of the paid period; false: ends as soon as the provider confirms. Defaults to the instance cancellation timing. */
                     atPeriodEnd?: boolean;
+                    /**
+                     * @description Why (#533), passed on to the payment provider.
+                     * @enum {string}
+                     */
+                    reason?: "TOO_EXPENSIVE" | "MISSING_FEATURES" | "SWITCHED_SERVICE" | "UNUSED" | "CUSTOMER_SERVICE" | "LOW_QUALITY" | "TOO_COMPLEX" | "OTHER";
+                    /** @description Free text about why. */
+                    comment?: string;
                 };
             };
         };
