@@ -1245,6 +1245,17 @@ export interface OperationErrorCodes {
     | 'SESSION_REQUIRED'
     | 'SUBSCRIPTION_NOT_FOUND'
     | 'UNAUTHENTICATED';
+  'billing.resumeSubscription':
+    | 'ACCESS_PENDING'
+    | 'FORBIDDEN'
+    | 'INSUFFICIENT_SCOPE'
+    | 'INVALID_REQUEST'
+    | 'ORGANIZATION_NOT_FOUND'
+    | 'PROVIDER_UNAVAILABLE'
+    | 'SESSION_INVALID'
+    | 'SESSION_REQUIRED'
+    | 'SUBSCRIPTION_NOT_FOUND'
+    | 'UNAUTHENTICATED';
   'billing.openPortal':
     | 'ACCESS_PENDING'
     | 'BILLING_NOT_CONFIGURED'

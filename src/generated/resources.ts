@@ -1209,6 +1209,17 @@ export function createResources(transport: Transport) {
       },
 
       /**
+       * Keep a paid subscription set to end at the end of its period
+       *
+       * Undoes a cancellation at the end of the period, made here or in the customer portal: asked to the provider first, then the subscription renews again (`cancelAtPeriodEnd` turns false once the provider confirms). 400 when it is not set to end or has ended. Accepted, not yet effective.
+       *
+       * `POST /v1/organizations/{organizationId}/billing/subscriptions/{subscriptionId}/resume` · scope `billing.manage`
+       */
+      resumeSubscription(organizationId: string, subscriptionId: string, options: SessionCallOptions): PiloPromise<models.BillingSubscription> {
+        return transport.request('POST', '/v1/organizations/{organizationId}/billing/subscriptions/{subscriptionId}/resume', { path: { organizationId, subscriptionId } }, options);
+      },
+
+      /**
        * Open the provider's customer portal
        *
        * Returns a short-lived URL. What the customer does there reaches Pilo as provider events; coming back changes nothing by itself.

@@ -1800,6 +1800,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/organizations/{organizationId}/billing/subscriptions/{subscriptionId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep a paid subscription set to end at the end of its period
+         * @description Undoes a cancellation at the end of the period, made here or in the customer portal: asked to the provider first, then the subscription renews again (`cancelAtPeriodEnd` turns false once the provider confirms). 400 when it is not set to end or has ended. Accepted, not yet effective.
+         */
+        post: operations["billing.resumeSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/organizations/{organizationId}/billing/portal": {
         parameters: {
             query?: never;
@@ -1875,10 +1895,10 @@ export interface components {
             /** @description Whether two-factor authentication is on: every sign-in of the account then needs a second step. */
             twoFactor: boolean;
             /**
-             * @description Where the account’s address stands in early access: `invited` (an admin invited its request), `pending` (a request not invited yet), null without a request or while the address is not verified. Read again at each call. Only on the sign-in responses and `GET /v1/auth/session`; absent elsewhere.
+             * @description Where the account’s address stands in early access: `invited` (an admin invited its request), `pending` (a request not invited yet), `declined` (an admin turned it down; it may still be invited later), null without a request or while the address is not verified. Read again at each call. Only on the sign-in responses and `GET /v1/auth/session`; absent elsewhere.
              * @example invited
              */
-            earlyAccess?: ("pending" | "invited") | null;
+            earlyAccess?: ("pending" | "invited" | "declined") | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -13615,6 +13635,109 @@ export interface operations {
                 };
             };
         };
+        responses: {
+            202: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingSubscription"];
+                };
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "SESSION_INVALID" | "SESSION_REQUIRED" | "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ACCESS_PENDING" | "FORBIDDEN" | "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "ORGANIZATION_NOT_FOUND" | "SUBSCRIPTION_NOT_FOUND";
+                    };
+                };
+            };
+            /** @description A provider of the instance failed (for example the SMTP server). */
+            502: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "PROVIDER_UNAVAILABLE";
+                    };
+                };
+            };
+        };
+    };
+    "billing.resumeSubscription": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+                /** @description Session token of the signed-in person the caller acts for. */
+                "x-session-token": string;
+            };
+            path: {
+                organizationId: string;
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             202: {
                 headers: {
