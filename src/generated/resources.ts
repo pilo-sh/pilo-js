@@ -343,7 +343,7 @@ export function createResources(transport: Transport) {
       /**
        * Start turning two-factor authentication on: a secret for an authenticator application
        *
-       * Needs the current password (`INVALID_CURRENT_PASSWORD`, `TOO_MANY_ATTEMPTS` as for the password change). Answers the secret and its `otpauth://` URL (TOTP: SHA-1, 6 digits, 30 seconds; issuer: the application’s name, label: the account’s address) to draw as a QR code on your side. Two-factor is **not** on yet: it is once a first code is given to `POST /v1/me/two-factor/enable`. Asking again replaces the pending secret. `TWO_FACTOR_ALREADY_ENABLED` (409): turn it off first. `PASSWORD_NOT_SET` (409): the account signs in with a provider only; two-factor needs a password, which a password reset sets.
+       * An account with a password gives it: `currentPassword` (`CURRENT_PASSWORD_REQUIRED` 400 without it; `INVALID_CURRENT_PASSWORD` and `TOO_MANY_ATTEMPTS` as for the password change). An account that signs in with providers only has none: its session must come from a sign-in of the last 10 minutes, by any method (`session.recent` of `GET /v1/auth/session`), or the route answers `REAUTHENTICATION_REQUIRED` (403, `details.maxAgeSeconds`) and the person signs in again before retrying. Answers the secret and its `otpauth://` URL (TOTP: SHA-1, 6 digits, 30 seconds; issuer: the application’s name, label: the account’s address) to draw as a QR code on your side. Two-factor is **not** on yet: it is once a first code is given to `POST /v1/me/two-factor/enable`. Asking again replaces the pending secret. `TWO_FACTOR_ALREADY_ENABLED` (409): turn it off first.
        *
        * `POST /v1/me/two-factor/setup` · scope `users.act`
        */
@@ -365,7 +365,7 @@ export function createResources(transport: Transport) {
       /**
        * Replace the recovery codes
        *
-       * Needs the current password (`INVALID_CURRENT_PASSWORD`, `TOO_MANY_ATTEMPTS` and `PASSWORD_NOT_SET` as for the password change). Answers ten new recovery codes, shown now only; the previous ones stop working. `TWO_FACTOR_NOT_ENABLED` (409).
+       * An account with a password gives it: `currentPassword` (`CURRENT_PASSWORD_REQUIRED` 400 without it; `INVALID_CURRENT_PASSWORD` and `TOO_MANY_ATTEMPTS` as for the password change). An account that signs in with providers only has none: its session must come from a sign-in of the last 10 minutes, by any method (`session.recent` of `GET /v1/auth/session`), or the route answers `REAUTHENTICATION_REQUIRED` (403, `details.maxAgeSeconds`) and the person signs in again before retrying. Answers ten new recovery codes, shown now only; the previous ones stop working. `TWO_FACTOR_NOT_ENABLED` (409).
        *
        * `POST /v1/me/two-factor/recovery-codes` · scope `users.act`
        */
@@ -376,7 +376,7 @@ export function createResources(transport: Transport) {
       /**
        * Turn two-factor authentication off
        *
-       * Needs the current password (`INVALID_CURRENT_PASSWORD`, `TOO_MANY_ATTEMPTS` and `PASSWORD_NOT_SET` as for the password change) **and** the second factor: either `code` (the authenticator application’s) or `recoveryCode`. The secret and the recovery codes are removed and the account signs in with its first step alone. The person’s other sessions end, the session used stays valid, and the account’s address is told by email. `INVALID_CODE` (400) carries `details.remainingAttempts`; 5 wrong codes lock the account’s two-factor checks for 15 minutes (`TOO_MANY_ATTEMPTS`, `retryAfter`). `TWO_FACTOR_NOT_ENABLED` (409). Counted per visitor address (`429` with `retryAfter`).
+       * An account with a password gives it: `currentPassword` (`CURRENT_PASSWORD_REQUIRED` 400 without it; `INVALID_CURRENT_PASSWORD` and `TOO_MANY_ATTEMPTS` as for the password change). An account that signs in with providers only has none: its session must come from a sign-in of the last 10 minutes, by any method (`session.recent` of `GET /v1/auth/session`), or the route answers `REAUTHENTICATION_REQUIRED` (403, `details.maxAgeSeconds`) and the person signs in again before retrying. It also needs the second factor: either `code` (the authenticator application’s) or `recoveryCode`. The secret and the recovery codes are removed and the account signs in with its first step alone. The person’s other sessions end, the session used stays valid, and the account’s address is told by email. `INVALID_CODE` (400) carries `details.remainingAttempts`; 5 wrong codes lock the account’s two-factor checks for 15 minutes (`TOO_MANY_ATTEMPTS`, `retryAfter`). `TWO_FACTOR_NOT_ENABLED` (409). Counted per visitor address (`429` with `retryAfter`).
        *
        * `POST /v1/me/two-factor/disable` · scope `users.act`
        */
@@ -417,6 +417,18 @@ export function createResources(transport: Transport) {
        */
       send(body: models.ContactSendParams, options: VisitorCallOptions): PiloPromise<models.ContactSendResponse> {
         return transport.request('POST', '/v1/contact-messages', { body }, options);
+      },
+    },
+    emails: {
+      /**
+       * Send an email your application wrote, to one person
+       *
+       * It leaves from the address of the email settings. `202` means queued: delivery is retried for about an hour. The content is sent as it is, without template. Calling twice sends twice. At most 30 an hour to one address, 500 an hour for one key and 1,000 an hour for the instance.
+       *
+       * `POST /v1/emails` · scope `emails.send`
+       */
+      send(body: models.EmailsSendParams, options?: CallOptions): PiloPromise<void> {
+        return transport.request('POST', '/v1/emails', { body }, options);
       },
     },
     organizations: {

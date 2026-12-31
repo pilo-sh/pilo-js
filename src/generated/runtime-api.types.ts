@@ -567,7 +567,7 @@ export interface paths {
         put?: never;
         /**
          * Start turning two-factor authentication on: a secret for an authenticator application
-         * @description Needs the current password (`INVALID_CURRENT_PASSWORD`, `TOO_MANY_ATTEMPTS` as for the password change). Answers the secret and its `otpauth://` URL (TOTP: SHA-1, 6 digits, 30 seconds; issuer: the application’s name, label: the account’s address) to draw as a QR code on your side. Two-factor is **not** on yet: it is once a first code is given to `POST /v1/me/two-factor/enable`. Asking again replaces the pending secret. `TWO_FACTOR_ALREADY_ENABLED` (409): turn it off first. `PASSWORD_NOT_SET` (409): the account signs in with a provider only; two-factor needs a password, which a password reset sets.
+         * @description An account with a password gives it: `currentPassword` (`CURRENT_PASSWORD_REQUIRED` 400 without it; `INVALID_CURRENT_PASSWORD` and `TOO_MANY_ATTEMPTS` as for the password change). An account that signs in with providers only has none: its session must come from a sign-in of the last 10 minutes, by any method (`session.recent` of `GET /v1/auth/session`), or the route answers `REAUTHENTICATION_REQUIRED` (403, `details.maxAgeSeconds`) and the person signs in again before retrying. Answers the secret and its `otpauth://` URL (TOTP: SHA-1, 6 digits, 30 seconds; issuer: the application’s name, label: the account’s address) to draw as a QR code on your side. Two-factor is **not** on yet: it is once a first code is given to `POST /v1/me/two-factor/enable`. Asking again replaces the pending secret. `TWO_FACTOR_ALREADY_ENABLED` (409): turn it off first.
          */
         post: operations["account.startTwoFactorSetup"];
         delete?: never;
@@ -607,7 +607,7 @@ export interface paths {
         put?: never;
         /**
          * Replace the recovery codes
-         * @description Needs the current password (`INVALID_CURRENT_PASSWORD`, `TOO_MANY_ATTEMPTS` and `PASSWORD_NOT_SET` as for the password change). Answers ten new recovery codes, shown now only; the previous ones stop working. `TWO_FACTOR_NOT_ENABLED` (409).
+         * @description An account with a password gives it: `currentPassword` (`CURRENT_PASSWORD_REQUIRED` 400 without it; `INVALID_CURRENT_PASSWORD` and `TOO_MANY_ATTEMPTS` as for the password change). An account that signs in with providers only has none: its session must come from a sign-in of the last 10 minutes, by any method (`session.recent` of `GET /v1/auth/session`), or the route answers `REAUTHENTICATION_REQUIRED` (403, `details.maxAgeSeconds`) and the person signs in again before retrying. Answers ten new recovery codes, shown now only; the previous ones stop working. `TWO_FACTOR_NOT_ENABLED` (409).
          */
         post: operations["account.regenerateRecoveryCodes"];
         delete?: never;
@@ -627,7 +627,7 @@ export interface paths {
         put?: never;
         /**
          * Turn two-factor authentication off
-         * @description Needs the current password (`INVALID_CURRENT_PASSWORD`, `TOO_MANY_ATTEMPTS` and `PASSWORD_NOT_SET` as for the password change) **and** the second factor: either `code` (the authenticator application’s) or `recoveryCode`. The secret and the recovery codes are removed and the account signs in with its first step alone. The person’s other sessions end, the session used stays valid, and the account’s address is told by email. `INVALID_CODE` (400) carries `details.remainingAttempts`; 5 wrong codes lock the account’s two-factor checks for 15 minutes (`TOO_MANY_ATTEMPTS`, `retryAfter`). `TWO_FACTOR_NOT_ENABLED` (409). Counted per visitor address (`429` with `retryAfter`).
+         * @description An account with a password gives it: `currentPassword` (`CURRENT_PASSWORD_REQUIRED` 400 without it; `INVALID_CURRENT_PASSWORD` and `TOO_MANY_ATTEMPTS` as for the password change). An account that signs in with providers only has none: its session must come from a sign-in of the last 10 minutes, by any method (`session.recent` of `GET /v1/auth/session`), or the route answers `REAUTHENTICATION_REQUIRED` (403, `details.maxAgeSeconds`) and the person signs in again before retrying. It also needs the second factor: either `code` (the authenticator application’s) or `recoveryCode`. The secret and the recovery codes are removed and the account signs in with its first step alone. The person’s other sessions end, the session used stays valid, and the account’s address is told by email. `INVALID_CODE` (400) carries `details.remainingAttempts`; 5 wrong codes lock the account’s two-factor checks for 15 minutes (`TOO_MANY_ATTEMPTS`, `retryAfter`). `TWO_FACTOR_NOT_ENABLED` (409). Counted per visitor address (`429` with `retryAfter`).
          */
         post: operations["account.disableTwoFactor"];
         delete?: never;
@@ -687,6 +687,26 @@ export interface paths {
         put?: never;
         /** Send a contact message to the team from the public landing */
         post: operations["contact.send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/emails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send an email your application wrote, to one person
+         * @description It leaves from the address of the email settings. `202` means queued: delivery is retried for about an hour. The content is sent as it is, without template. Calling twice sends twice. At most 30 an hour to one address, 500 an hour for one key and 1,000 an hour for the instance.
+         */
+        post: operations["emails.send"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2452,6 +2472,8 @@ export interface components {
              * @description When the person proved who they are to open this session. A session opened before Pilo recorded it gives its creation.
              */
             authenticatedAt: string;
+            /** @description `authenticatedAt` is less than 10 minutes old: an account without a password can change its two-factor authentication with this session. Otherwise those changes answer `REAUTHENTICATION_REQUIRED` and the person signs in again. */
+            recent: boolean;
             /**
              * @description How, in RFC 8176 values: `pwd` password, `otp` code (authenticator application or emailed), `hwk` passkey, `fed` provider, `rec` recovery code. Empty for a session opened before Pilo recorded it.
              * @example [
@@ -5555,8 +5577,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @description The password the person signs in with today. */
-                    currentPassword: string;
+                    /** @description The password the person signs in with today: required when the account has one (`CURRENT_PASSWORD_REQUIRED`), ignored otherwise. */
+                    currentPassword?: string;
                 };
             };
         };
@@ -5581,7 +5603,7 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
-                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                        code?: "CLIENT_IP_REQUIRED" | "CURRENT_PASSWORD_REQUIRED" | "INVALID_REQUEST";
                     };
                 };
             };
@@ -5613,7 +5635,7 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
-                        code?: "INSUFFICIENT_SCOPE" | "INVALID_CURRENT_PASSWORD";
+                        code?: "INSUFFICIENT_SCOPE" | "INVALID_CURRENT_PASSWORD" | "REAUTHENTICATION_REQUIRED";
                     };
                 };
             };
@@ -5627,7 +5649,7 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
-                        code?: "PASSWORD_NOT_SET" | "TWO_FACTOR_ALREADY_ENABLED";
+                        code?: "TWO_FACTOR_ALREADY_ENABLED";
                     };
                 };
             };
@@ -5780,8 +5802,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @description The password the person signs in with today. */
-                    currentPassword: string;
+                    /** @description The password the person signs in with today: required when the account has one (`CURRENT_PASSWORD_REQUIRED`), ignored otherwise. */
+                    currentPassword?: string;
                 };
             };
         };
@@ -5806,7 +5828,7 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
-                        code?: "CLIENT_IP_REQUIRED" | "INVALID_REQUEST";
+                        code?: "CLIENT_IP_REQUIRED" | "CURRENT_PASSWORD_REQUIRED" | "INVALID_REQUEST";
                     };
                 };
             };
@@ -5838,7 +5860,7 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
-                        code?: "INSUFFICIENT_SCOPE" | "INVALID_CURRENT_PASSWORD";
+                        code?: "INSUFFICIENT_SCOPE" | "INVALID_CURRENT_PASSWORD" | "REAUTHENTICATION_REQUIRED";
                     };
                 };
             };
@@ -5852,7 +5874,7 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
-                        code?: "PASSWORD_NOT_SET" | "TWO_FACTOR_NOT_ENABLED";
+                        code?: "TWO_FACTOR_NOT_ENABLED";
                     };
                 };
             };
@@ -5891,8 +5913,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @description The password the person signs in with today. */
-                    currentPassword: string;
+                    /** @description The password the person signs in with today: required when the account has one (`CURRENT_PASSWORD_REQUIRED`), ignored otherwise. */
+                    currentPassword?: string;
                     /**
                      * @description The 6-digit code the authenticator application shows now.
                      * @example 482913
@@ -5926,7 +5948,7 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
-                        code?: "CLIENT_IP_REQUIRED" | "INVALID_CODE" | "INVALID_REQUEST";
+                        code?: "CLIENT_IP_REQUIRED" | "CURRENT_PASSWORD_REQUIRED" | "INVALID_CODE" | "INVALID_REQUEST";
                     };
                 };
             };
@@ -5958,7 +5980,7 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
-                        code?: "INSUFFICIENT_SCOPE" | "INVALID_CURRENT_PASSWORD";
+                        code?: "INSUFFICIENT_SCOPE" | "INVALID_CURRENT_PASSWORD" | "REAUTHENTICATION_REQUIRED";
                     };
                 };
             };
@@ -5972,7 +5994,7 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
-                        code?: "PASSWORD_NOT_SET" | "TWO_FACTOR_NOT_ENABLED";
+                        code?: "TWO_FACTOR_NOT_ENABLED";
                     };
                 };
             };
@@ -6355,6 +6377,128 @@ export interface operations {
                     "application/json": components["schemas"]["Error"] & {
                         /** @enum {string} */
                         code?: "TOPIC_NOT_ALLOWED";
+                    };
+                };
+            };
+            /** @description Rate limit exceeded (`RATE_LIMITED`); see the `Retry-After` header. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "RATE_LIMITED";
+                    };
+                };
+            };
+        };
+    };
+    "emails.send": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A correlation id of the caller, kept when it matches `^[A-Za-z0-9._-]{1,128}$`; otherwise Pilo generates one (`req_…`). */
+                "x-request-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: email
+                     * @description One person.
+                     * @example ada@example.com
+                     */
+                    to: string;
+                    /** @example Your weekly report */
+                    subject: string;
+                    /**
+                     * @description Shown by mail programs without HTML.
+                     * @example Sales: 12
+                     */
+                    text: string;
+                    /**
+                     * @description Sent as it is: escape what people typed.
+                     * @example <p>Sales: 12</p>
+                     */
+                    html: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Email queued. */
+            202: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request (`INVALID_REQUEST`, `CLIENT_IP_REQUIRED`). */
+            400: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INVALID_REQUEST";
+                    };
+                };
+            };
+            /** @description Missing or invalid credentials (`UNAUTHENTICATED`). */
+            401: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "UNAUTHENTICATED";
+                    };
+                };
+            };
+            /**
+             * @description Error.
+             *
+             *     The API key lacks the scope this route requires (`INSUFFICIENT_SCOPE`), or the person lacks the permission the action requires.
+             */
+            403: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "INSUFFICIENT_SCOPE";
+                    };
+                };
+            };
+            /** @description Value not allowed by the instance configuration. */
+            422: {
+                headers: {
+                    /** @description The id of the request: the caller's when it sent one, or the one Pilo generated. */
+                    "x-request-id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] & {
+                        /** @enum {string} */
+                        code?: "EMAIL_NOT_CONFIGURED";
                     };
                 };
             };
